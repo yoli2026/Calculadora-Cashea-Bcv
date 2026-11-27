@@ -1,0 +1,19 @@
+{
+  "name": "Calculadora Cashea + BCV",
+  "short_name": "Cashea + BCV",
+  "description": "Suma, convierte y decide cómo pagar: tasa BCV, cuotas Cashea, IGTF y pago mixto.",
+  "lang": "es-VE",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b7b4b",
+  "theme_color": "#0b7b4b",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
