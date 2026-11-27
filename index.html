@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a7d4b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cashea+BCV">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Calculadora Cashea + BCV</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--tx:#14171a;--mu:#5d6772;--bd:#dde1e6;--ac:#0a7d4b;--on:#fff;--ac2:#e8f5ee;--wa:#b45309;--rd:#d33;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101315;--card:#1a1e21;--tx:#eef1f3;--mu:#9aa5ae;--bd:#2c3238;--ac:#3ddc97;--on:#06281a;--ac2:#14271f;--wa:#f5b15a;--rd:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101315;--card:#1a1e21;--tx:#eef1f3;--mu:#9aa5ae;--bd:#2c3238;--ac:#3ddc97;--on:#06281a;--ac2:#14271f;--wa:#f5b15a;--rd:#ff6b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+main{max-width:560px;margin:0 auto;padding:12px 12px 120px}
+header{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
+header svg{width:42px;height:42px;flex:none}
+h1{font-size:1.15rem;margin:0;line-height:1.2}
+header p{margin:0;font-size:.78rem;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.78rem;color:var(--mu);margin-bottom:4px}
+input,select,button{font:inherit;min-height:46px;border-radius:12px}
+input,select{width:100%;padding:0 12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer;padding:0 12px;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+.row{display:grid;gap:8px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1.1fr 1fr 1fr}
+.item{border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:10px;background:var(--bg)}
+.r1,.r2{display:flex;gap:8px;align-items:center}.r2{margin-top:8px}
+.item input,.item select{background:var(--card)}
+.r2 .pr{flex:1;min-width:0}.r2 select{width:66px;flex:none;padding:0 6px}
+.del{width:46px;flex:none;padding:0;color:var(--rd)}
+.qty{display:flex;align-items:center;flex:none;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.qty button{border:0;background:none;width:40px;font-size:1.4rem;padding:0}
+.qty span{min-width:26px;text-align:center;font-weight:600}
+.sub{font-size:.8rem;color:var(--mu);margin-top:6px;min-height:1em}
+.mu{color:var(--mu);font-size:.85rem}
+.big{font-size:1.2rem;font-weight:700;color:var(--ac);overflow-wrap:anywhere}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cmp .card{margin:0;padding:12px}
+.res{background:var(--ac2);border-color:var(--ac)}
+.line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding:6px 0;border-bottom:1px dashed var(--bd);font-size:.9rem}
+.line:last-child{border:0}
+@media (max-width:340px){.cmp{grid-template-columns:1fr}}
+.note{font-size:.78rem;color:var(--wa);margin-top:8px}
+.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--ac)}.bar.over i{background:var(--rd)}
+.bad{color:var(--rd);font-weight:600}
+.rinfo{font-size:.8rem;margin-top:10px;color:var(--mu);line-height:1.35}
+.rinfo b{color:var(--tx)}
+textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:8px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.1)}
+#bar div{flex:1;min-width:0}
+#bar small{display:block;color:var(--mu);font-size:.72rem}
+#bar b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .c b{color:var(--ac)}
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#0a7d4b,#04452a);color:#fff;text-align:center;padding:24px;transition:opacity .45s,visibility .45s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash h2{margin:6px 0 0;font-size:1.5rem}
+#splash p{margin:0;opacity:.85;font-size:.95rem}
+#splash .lg{width:128px;height:128px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35));animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+#coin{transform-box:fill-box;animation:drop .9s .5s cubic-bezier(.3,1.5,.5,1) both}
+.ld{width:170px;height:5px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:12px}
+.ld i{display:block;height:100%;width:0;background:#ffd54a;animation:ld 1.8s ease-out forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes drop{from{transform:translateY(-44px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ld{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+#install{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:10px;max-width:540px;margin:0 auto;background:var(--card);border:1px solid var(--ac);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:up .35s ease both}
+#install[hidden],#install button[hidden]{display:none}
+#install img{border-radius:10px;flex:none}
+#install div{flex:1;min-width:0;font-size:.82rem;line-height:1.3}
+#install b{display:block;font-size:.95rem}
+#install span{color:var(--mu)}
+#install button{min-height:40px;flex:none}
+button:disabled{opacity:.45;cursor:default}
+.r3{display:flex;gap:8px;align-items:center;margin-top:8px}
+.r3 select{width:auto;flex:none;max-width:54%;min-height:40px;padding:0 8px}
+.r3 .sub{flex:1;text-align:right;margin:0;min-width:0}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;min-height:40px;padding:0}
+.seg button.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+.hrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--bd)}
+.hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
+details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="splash" role="status" aria-live="polite">
+  <svg class="lg" viewBox="0 0 120 120" aria-hidden="true">
+    <rect x="2" y="2" width="116" height="116" rx="28" fill="#0a7d4b" stroke="#fff" stroke-width="4"/>
+    <path d="M26 40h11l8 34h40l8-26H42" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="52" cy="90" r="6" fill="#fff"/><circle cx="82" cy="90" r="6" fill="#fff"/>
+    <g id="coin"><circle cx="76" cy="36" r="16" fill="#ffd54a"/><text x="76" y="43" text-anchor="middle" font-size="20" font-weight="700" fill="#0a7d4b" font-family="system-ui,sans-serif">$</text></g>
+  </svg>
+  <h2>Cashea + BCV</h2>
+  <p>Tu calculadora de compras</p>
+  <div class="ld"><i></i></div>
+  <p style="font-size:.85rem">Iniciando aplicación…</p>
+</div>
+
+<main>
+<header>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0a7d4b"/><path d="M26 40h11l8 34h40l8-26H42" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="90" r="6" fill="#fff"/><circle cx="82" cy="90" r="6" fill="#fff"/><circle cx="76" cy="36" r="16" fill="#ffd54a"/><text x="76" y="43" text-anchor="middle" font-size="20" font-weight="700" fill="#0a7d4b" font-family="system-ui,sans-serif">$</text></svg>
+  <div><h1>Calculadora Cashea + BCV</h1><p>Suma, convierte y decide cómo pagar</p></div>
+  <button id="hBtn" aria-label="Ver historial" style="margin-left:auto;flex:none;min-height:42px;width:46px;padding:0">📈</button>
+</header>
+
+<div class="card">
+  <div class="row c2">
+    <div><label for="rate">Tasa BCV (Bs por $)</label><input id="rate" inputmode="decimal" autocomplete="off" placeholder="Ej: 926,36"></div>
+    <div><label for="bud">Presupuesto ($)</label><input id="bud" inputmode="decimal" autocomplete="off" placeholder="Opcional"></div>
+  </div>
+  <div id="rateInfo" class="rinfo"></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button id="rRefresh" style="flex:1">↻ Actualizar tasa</button><button id="rAuto" style="flex:1" hidden>🔄 Modo automático</button></div>
+  <div id="budInfo"></div>
+</div>
+
+<div class="card">
+  <strong>Productos</strong>
+  <div class="mu" style="margin:2px 0 10px">Precio, moneda y cantidad de cada uno</div>
+  <div id="items"></div>
+  <button class="p" id="add" style="width:100%">+ Agregar producto</button>
+</div>
+
+<div class="card">
+  <strong>📁 Listas guardadas</strong>
+  <div class="mu" style="margin:2px 0 10px">Guarda esta compra con un nombre para repetirla después</div>
+  <div style="display:flex;gap:8px"><input id="listName" style="min-width:0;flex:1" placeholder="Ej: Mercado semanal" autocomplete="off" maxlength="40"><button class="p" id="listSave" style="flex:none">Guardar</button></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><select id="listSel" style="min-width:0;flex:1"></select><button id="listLoad" style="flex:none">Cargar</button><button id="listDel" style="flex:none" aria-label="Eliminar lista">🗑</button></div>
+  <div class="mu" id="listMsg" style="margin-top:6px;min-height:1.2em"></div>
+</div>
+
+<div class="card">
+  <div class="row c3">
+    <div><label for="lvl">Nivel Cashea</label><select id="lvl"></select></div>
+    <div><label for="pct">% inicial</label><input id="pct" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="cuotas">Cuotas</label><select id="cuotas"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div>
+  </div>
+  <div class="row c2" style="margin-top:8px">
+    <div><label for="cupo">Cupo disponible ($)</label><input id="cupo" inputmode="decimal" autocomplete="off" placeholder="Opcional"></div>
+    <div><label for="alza">Alza de la tasa por quincena (%)</label><input id="alza" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <div class="note">El % de inicial cambia según tu nivel, el comercio y las promos del día. Confírmalo en la app de Cashea antes de pagar. El alza de la tasa es una estimación para calcular cuánto pagarás en Bs en cada cuota (0 si no quieres estimar).</div>
+</div>
+
+<div id="out"></div>
+
+<div class="card" id="saveCard">
+  <strong>💾 Guardar en el historial</strong>
+  <div class="row c2" style="margin-top:8px">
+    <div><label for="hPlace">Lugar (opcional)</label><input id="hPlace" placeholder="Ej: Plaza, Farmacia" maxlength="30" autocomplete="off"></div>
+    <div><label for="hPay">Pagué</label><select id="hPay"><option value="n">Normal</option><option value="c">Con Cashea</option></select></div>
+  </div>
+  <button class="p" id="hSave" style="width:100%;margin-top:10px">Guardar compra y limpiar lista</button>
+  <div class="mu" id="hMsg" style="margin-top:6px;min-height:1.2em"></div>
+</div>
+
+<div class="row c2" style="margin-bottom:8px"><button id="copy">📋 Copiar resumen</button><button id="wa">💬 WhatsApp</button></div>
+<textarea id="shareBox" hidden rows="7"></textarea>
+<button id="clear" style="width:100%">Limpiar productos</button>
+<button class="p" id="shareApp" style="width:100%;margin-top:8px">📲 Compartir app</button>
+<details class="card" id="hist" style="margin-top:14px"><summary>📈 Historial de compras</summary><div id="histBody"></div></details>
+</main>
+
+<div id="install" hidden role="dialog" aria-label="Instalar aplicación">
+  <img src="icon-192.png" alt="" width="44" height="44">
+  <div><b>Instala Cashea + BCV</b><span id="instMsg">Úsala como app desde tu pantalla de inicio</span></div>
+  <button class="p" id="instBtn" hidden>Instalar</button>
+  <button id="instX" aria-label="Cerrar">✕</button>
+</div>
+
+<div id="bar">
+  <div><small>💵 Pago normal</small><b id="bN">—</b></div>
+  <div class="c"><small id="bCs">🟡 Cashea hoy</small><b id="bC">—</b></div>
+</div>
+
+<script>
+(function(){
+  function hideSplash(){var s=document.getElementById('splash');if(!s)return;s.classList.add('hide');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},600)}
+  setTimeout(hideSplash,2000);
+  document.getElementById('splash').addEventListener('click',hideSplash);
+
+  var $=function(i){return document.getElementById(i)};
+  var LV={1:60,2:40,3:40,4:40,5:40,6:40};
+  var rate=$('rate'),bud=$('bud'),lvl=$('lvl'),pct=$('pct'),cu=$('cuotas'),lastText='';
+  var CATS=[['comida','🍎 Comida'],['bebidas','🥤 Bebidas'],['limpieza','🧴 Limpieza'],['higiene','🧼 Higiene'],['hogar','🏠 Hogar'],['farmacia','💊 Farmacia'],['mascotas','🐾 Mascotas'],['otros','📦 Otros']];
+  var lastCalc=null;
+  function catLabel(k){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k)return CATS[i][1];return '📦 Otros'}
+  function catOpts(sel){return CATS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===(sel||'otros')?' selected':'')+'>'+c[1]+'</option>'}).join('')}
+  function cmap(){try{var o=JSON.parse(ld('cc_catmap'));return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+  function catBars(ct,total){
+    var o='';
+    Object.keys(ct).sort(function(a,b){return ct[b]-ct[a]}).forEach(function(k){
+      if(!(ct[k]>0))return;var pc=total?ct[k]/total*100:0;
+      o+='<div style="margin-top:10px"><div class="line" style="border:0;padding:0"><span>'+catLabel(k)+'</span><b>'+usd(ct[k])+' · '+fmt(pc,0)+'%</b></div><div class="bar" style="margin:4px 0 0"><i style="width:'+pc+'%"></i></div></div>';
+    });
+    return o;
+  }
+  var blank=function(){return {n:'',p:'',q:1,c:'VES',k:'otros'}};
+  var items=[blank()];
+  function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  var num=function(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+  var fmt=function(n,d){return n.toLocaleString('es-VE',{minimumFractionDigits:d,maximumFractionDigits:d})};
+  var bs=function(n){return 'Bs '+fmt(n,2)},usd=function(n){return '$ '+fmt(n,2)};
+  var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
+
+  Object.keys(LV).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent='Nivel '+k;lvl.appendChild(o)});
+  var sr=ld('cc_rate'),sb=ld('cc_bud'),sl=ld('cc_lvl'),sp=ld('cc_pct'),si=ld('cc_items');
+  if(sb)bud.value=sb;
+  var cupo=$('cupo'),alza=$('alza');
+  cupo.value=ld('cc_cupo')||'';
+  alza.value=(ld('cc_alza')!==null&&ld('cc_alza')!=='')?ld('cc_alza'):'2';
+  lvl.value=sl&&LV[sl]?sl:'1';
+  pct.value=sp!==null&&sp!==''?sp:LV[lvl.value];
+  try{var a=JSON.parse(si);if(Array.isArray(a)&&a.length)items=a}catch(e){}
+
+  function render(){
+    $('items').innerHTML=items.map(function(it,i){
+      return '<div class="item"><div class="r1"><input data-i="'+i+'" data-f="n" placeholder="Producto (opcional)" autocomplete="off" value="'+esc(it.n)+'"><button class="del" data-del="'+i+'" aria-label="Quitar producto">✕</button></div>'+
+      '<div class="r2"><input class="pr" data-i="'+i+'" data-f="p" inputmode="decimal" placeholder="Precio" autocomplete="off" value="'+esc(it.p)+'">'+
+      '<select data-i="'+i+'" data-f="c"><option value="VES"'+(it.c==='VES'?' selected':'')+'>Bs</option><option value="USD"'+(it.c==='USD'?' selected':'')+'>$</option></select>'+
+      '<div class="qty"><button data-q="-1" data-i="'+i+'" aria-label="Menos">−</button><span>'+it.q+'</span><button data-q="1" data-i="'+i+'" aria-label="Más">+</button></div></div>'+
+      '<div class="r3"><select class="cat" data-i="'+i+'" data-f="k" aria-label="Categoría">'+catOpts(it.k)+'</select><div class="sub" id="s'+i+'"></div></div></div>';
+    }).join('');
+  }
+
+  function calc(){
+    var r=num(rate.value),T=0,lines=[],ct={};
+    items.forEach(function(it,i){
+      var p=num(it.p),q=parseInt(it.q)||1,s=p*q,el=$('s'+i);
+      if(!p){if(el)el.textContent='';return}
+      var u=it.c==='USD'?s:(r?s/r:0);T+=u;var kk=it.k||'otros';ct[kk]=(ct[kk]||0)+u;
+      lines.push('• '+(it.n||'Producto')+(q>1?' x'+q:'')+': '+(it.c==='USD'?usd(s):bs(s)));
+      if(el)el.textContent=r?(it.c==='USD'?usd(s)+' ≈ '+bs(s*r):bs(s)+' ≈ '+usd(s/r)):'';
+    });
+    sv('cc_items',JSON.stringify(items));
+    var Bd=num(bud.value),bi='';
+    if(Bd&&r){
+      var f=T/Bd*100,over=T>Bd;
+      bi='<div class="bar'+(over?' over':'')+'"><i style="width:'+Math.min(f,100)+'%"></i></div><div class="mu">Llevas '+usd(T)+' de '+usd(Bd)+' ('+fmt(f,0)+'%) · '+(over?'<span class="bad">te pasaste por '+usd(T-Bd)+'</span>':'te quedan '+usd(Bd-T))+'</div>';
+    }else if(Bd){bi='<div class="mu" style="margin-top:6px">Escribe la tasa BCV para comparar con el presupuesto.</div>'}
+    $('budInfo').innerHTML=bi;
+    if(!r){lastCalc=null;lastText='';$('bN').textContent='—';$('bC').textContent='—';
+      $('out').innerHTML='<div class="card"><div class="mu">Escribe la tasa BCV para ver los totales.</div></div>';return}
+    var TB=T*r,P=Math.min(Math.max(num(pct.value),0),100),n=parseInt(cu.value)||1;
+    var ini=T*P/100,rest=T-ini,cuo=rest/n,g=num(alza.value)/100,cp=num(cupo.value);
+    $('bN').textContent=bs(TB);$('bC').textContent=bs(ini*r);$('bCs').textContent='🟡 Cashea hoy ('+fmt(P,0)+'%)';
+    var sched='',schedTxt='',totC=ini*r,d0=Date.now();
+    for(var k=1;k<=n;k++){
+      var rk=r*Math.pow(1+g,k),ds=new Date(d0+k*15*864e5).toLocaleDateString('es-VE',{weekday:'short',day:'numeric',month:'short'});
+      totC+=cuo*rk;
+      sched+='<div class="line"><span>Cuota '+k+' · '+ds+'</span><b>'+usd(cuo)+' ≈ '+bs(cuo*rk)+'</b></div>';
+      schedTxt+='\nCuota '+k+' ('+ds+'): '+usd(cuo)+' ≈ '+bs(cuo*rk);
+    }
+    var diff=totC-TB,cal='',cupoMsg='';
+    if(T>0){
+      cal='<div class="card"><strong>📅 Calendario de pagos</strong><div class="mu" style="margin:2px 0 6px">Fechas aproximadas, cada 15 días · tasa estimada +'+fmt(g*100,1)+'% por quincena</div>'+
+        '<div class="line"><span>Hoy · inicial</span><b>'+usd(ini)+' ≈ '+bs(ini*r)+'</b></div>'+sched+
+        '<div class="line"><span><b>Total estimado en Bs</b></span><b>'+bs(totC)+'</b></div>'+
+        '<div class="line"><span class="mu">Frente al pago normal de hoy</span><span class="'+(diff>0.005?'bad':'mu')+'">'+(diff<0?'− ':'+ ')+bs(Math.abs(diff))+'</span></div></div>';
+    }
+    if(cp>0&&T>0){
+      if(rest>cp){var need=Math.min(100,Math.max(0,(1-cp/T)*100));cupoMsg='<div class="note bad">⚠️ Financias '+usd(rest)+' y tu cupo es '+usd(cp)+': te pasas por '+usd(rest-cp)+'. Necesitas al menos '+fmt(Math.ceil(need),0)+'% de inicial o una compra menor.</div>'}
+      else{cupoMsg='<div class="mu" style="margin-top:8px">✅ Dentro de tu cupo: te quedan '+usd(cp-rest)+' disponibles.</div>'}
+    }
+    lastCalc=T>0?{T:T,TB:TB,r:r,ct:ct,P:P}:null;
+    var catCard=T>0?'<div class="card"><strong>📊 En qué se va el dinero</strong>'+catBars(ct,T)+'</div>':'';
+    $('out').innerHTML='<div class="cmp">'+
+      '<div class="card"><strong>💵 Pago normal</strong><div class="mu" style="margin-top:6px">Pagas hoy</div><div class="big">'+bs(TB)+'</div><div class="line"><span>En dólares</span><b>'+usd(T)+'</b></div></div>'+
+      '<div class="card res"><strong>🟡 Con Cashea</strong><div class="mu" style="margin-top:6px">Pagas hoy ('+fmt(P,0)+'%)</div><div class="big">'+bs(ini*r)+'</div><div class="line"><span>Inicial</span><b>'+usd(ini)+'</b></div><div class="line"><span>'+n+' cuota'+(n>1?'s':'')+' de</span><b>'+usd(cuo)+'</b></div><div class="line"><span></span><b>≈ '+bs(cuo*r)+'</b></div></div></div>'+
+      cal+
+      '<div class="card"><div class="line"><span>Total de la compra</span><b>'+usd(T)+' ≈ '+bs(TB)+'</b></div>'+
+      '<div class="line"><span>Difieres con Cashea</span><b>'+usd(rest)+' ≈ '+bs(rest*r)+'</b></div>'+
+      '<div class="line"><span class="mu">Tasa BCV usada</span><span class="mu">'+fmt(r,2)+' Bs/$</span></div>'+cupoMsg+
+      '<div class="note">Las cuotas están en dólares: en Bs cambian con la tasa BCV del día de cada pago.</div></div>'+catCard;
+    lastText='🛒 Mi compra\n'+(lines.length?lines.join('\n')+'\n':'')+'\nTasa BCV: '+fmt(r,2)+' Bs/$\nTotal: '+usd(T)+' ≈ '+bs(TB)+'\n\nCon Cashea ('+fmt(P,0)+'% inicial):\nInicial hoy: '+usd(ini)+' ≈ '+bs(ini*r)+schedTxt+'\nTotal estimado: '+bs(totC)+' (tasa +'+fmt(g*100,1)+'% por quincena)';
+  }
+
+  function onField(e){
+    var t=e.target,i=t.dataset.i,f=t.dataset.f;if(i===undefined||!f)return;
+    items[i][f]=t.value;
+    var nm=(items[i].n||'').trim().toLowerCase();
+    if(f==='k'&&nm){var m=cmap();m[nm]=t.value;sv('cc_catmap',JSON.stringify(m))}
+    if(f==='n'&&nm&&(items[i].k||'otros')==='otros'){
+      var k2=cmap()[nm];
+      if(k2){items[i].k=k2;var se=t.closest('.item').querySelector('select.cat');if(se)se.value=k2}
+    }
+    calc();
+  }
+  $('items').addEventListener('input',onField);
+  $('items').addEventListener('change',onField);
+  $('items').addEventListener('click',function(e){
+    var q=e.target.closest('[data-q]');
+    if(q){var i=+q.dataset.i;items[i].q=Math.max(1,(parseInt(items[i].q)||1)+ +q.dataset.q);q.parentNode.querySelector('span').textContent=items[i].q;calc();return}
+    var d=e.target.closest('[data-del]');
+    if(d){items.splice(+d.dataset.del,1);if(!items.length)items.push(blank());render();calc()}
+  });
+  $('add').onclick=function(){
+    items.push({n:'',p:'',q:1,c:items[items.length-1].c,k:items[items.length-1].k||'otros'});render();calc();
+    var els=$('items').querySelectorAll('.pr'),l=els[els.length-1];l.focus();l.scrollIntoView({block:'center',behavior:'smooth'});
+  };
+  $('clear').onclick=function(){items=[blank()];render();calc()};
+  /* ===== Tasa BCV automática ===== */
+  var REF={v:926.3592,d:'2026-11-27'};
+  var APIS=['https://ve.dolarapi.com/v1/dolares/oficial','https://tasa-bcv-api-production.up.railway.app/v1/rates/latest','https://chitty400.github.io/chitty-bcv-api/latest.json'];
+  var man=ld('cc_man')==='1',st={src:'ref',ts:0,api:''},busy=false,lastTry=0;
+  var rv=function(v){return String(Math.round(v*10000)/10000).replace('.',',')};
+  function getAuto(){try{return JSON.parse(ld('cc_auto'))}catch(e){return null}}
+  function ago(ts){var m=Math.round((Date.now()-ts)/60000);return m<1?'justo ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' d'}
+  function okRate(n){return n>REF.v*0.5&&n<REF.v*4}
+  function pickRate(j){
+    var keys=['promedio','tasa_bcv','usd','rate','valor','price'];
+    function tn(x){var n=typeof x==='number'?x:parseFloat(String(x).replace(',','.'));return isFinite(n)&&n>0?n:0}
+    function f(o,d){
+      if(!o||typeof o!=='object'||d>4)return 0;
+      for(var k=0;k<keys.length;k++)for(var p in o){if(p.toLowerCase()===keys[k]){var v=o[p];if(v&&typeof v==='object'){var r=f(v,d+1);if(r)return r}else{var n=tn(v);if(n)return n}}}
+      for(var p2 in o){var r2=f(o[p2],d+1);if(r2)return r2}
+      return 0;
+    }
+    return f(j,0);
+  }
+  function setRate(v){rate.value=rv(v);calc()}
+  function setInfo(m){
+    var a=getAuto(),h;
+    if(m==='loading'&&!man)h='⏳ Consultando la tasa oficial del BCV…';
+    else if(man)h='✏️ <b>Tasa manual.</b> '+(a?'Oficial BCV: <b>'+rv(a.v)+'</b> Bs/$ ('+ago(a.ts)+').':'Toca “Modo automático” para usar la oficial.');
+    else if(st.src==='api')h='✅ <b>Tasa oficial BCV</b> actualizada '+ago(st.ts)+' <span class="mu">('+st.api+')</span>';
+    else if(st.src==='cache')h='🕒 Sin conexión. Usando la última tasa oficial guardada ('+ago(st.ts)+').';
+    else{var d=new Date(REF.d+'T12:00:00'),age=Math.floor((Date.now()-d)/864e5);
+      h='⚠️ No se pudo consultar la API. Usando la tasa de referencia del <b>'+d.toLocaleDateString('es-VE')+'</b>'+(age>=1?' (puede estar desactualizada)':'')+'. Verifícala o ajústala.'}
+    $('rateInfo').innerHTML=h;
+    $('rAuto').hidden=!man;
+  }
+  async function fetchAuto(){
+    if(busy)return;busy=true;setInfo('loading');
+    var got=0,src='';
+    for(var i=0;i<APIS.length&&!got;i++){
+      var t=0;
+      try{
+        var ac=new AbortController();t=setTimeout(function(){ac.abort()},7000);
+        var res=await fetch(APIS[i],{signal:ac.signal,cache:'no-store'});clearTimeout(t);
+        if(!res.ok)continue;
+        var n=pickRate(await res.json());
+        if(okRate(n)){got=n;src=new URL(APIS[i]).hostname}
+      }catch(e){clearTimeout(t)}
+    }
+    busy=false;lastTry=Date.now();
+    if(got){st={src:'api',ts:Date.now(),api:src};sv('cc_auto',JSON.stringify({v:got,ts:st.ts,api:src}));if(!man)setRate(got)}
+    setInfo();
+  }
+  function initRate(){
+    var a=getAuto();
+    if(man){var m=ld('cc_rate');if(m){rate.value=m;calc()}}
+    else{setRate(a&&a.v?a.v:REF.v);st=a?{src:'cache',ts:a.ts,api:''}:{src:'ref',ts:0,api:''}}
+    setInfo();fetchAuto();
+    setInterval(function(){if(!man&&document.visibilityState==='visible')fetchAuto()},30*60*1000);
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-lastTry>10*60*1000)fetchAuto()});
+  }
+  rate.oninput=function(){man=true;sv('cc_man','1');sv('cc_rate',rate.value);setInfo();calc()};
+  $('rRefresh').onclick=function(){fetchAuto()};
+  $('rAuto').onclick=function(){
+    man=false;sv('cc_man','0');var a=getAuto();
+    setRate(a&&a.v?a.v:REF.v);st=a?{src:'cache',ts:a.ts,api:''}:{src:'ref',ts:0,api:''};
+    setInfo();fetchAuto();
+  };
+  bud.oninput=function(){sv('cc_bud',bud.value);calc()};
+  lvl.onchange=function(){pct.value=LV[lvl.value];sv('cc_lvl',lvl.value);sv('cc_pct',pct.value);calc()};
+  pct.oninput=function(){sv('cc_pct',pct.value);calc()};
+  cu.onchange=calc;
+  cupo.oninput=function(){sv('cc_cupo',cupo.value);calc()};
+  alza.oninput=function(){sv('cc_alza',alza.value);calc()};
+  $('copy').onclick=function(){
+    if(!lastText)return;var b=$('copy');
+    var done=function(ok){
+      b.textContent=ok?'✓ Copiado':'📋 Copiar resumen';
+      if(!ok){var t=$('shareBox');t.hidden=false;t.value=lastText;t.select()}
+      setTimeout(function(){b.textContent='📋 Copiar resumen'},2000);
+    };
+    try{navigator.clipboard.writeText(lastText).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
+  };
+  $('wa').onclick=function(){if(lastText)window.open('https://wa.me/?text='+encodeURIComponent(lastText),'_blank')};
+
+  /* ===== Historial de compras (guardado en el dispositivo, funciona sin internet) ===== */
+  var hm='m',hArm=0,hArmT=0,hMsgT=0;
+  function hmsg(t){var m=$('hMsg');m.textContent=t;clearTimeout(hMsgT);hMsgT=setTimeout(function(){m.textContent=''},3200)}
+  function getHist(){try{var a=JSON.parse(ld('cc_hist'));return Array.isArray(a)?a:[]}catch(e){return []}}
+  function svOk(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+  function range(m){
+    var n=new Date(),a,b;
+    if(m==='w'){var d=(n.getDay()+6)%7;a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-d);b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7);return [a,b,new Date(a.getFullYear(),a.getMonth(),a.getDate()-7),a]}
+    if(m==='m'){a=new Date(n.getFullYear(),n.getMonth(),1);b=new Date(n.getFullYear(),n.getMonth()+1,1);return [a,b,new Date(n.getFullYear(),n.getMonth()-1,1),a]}
+    return [new Date(0),new Date(8.64e15),null,null];
+  }
+  function histRender(){
+    var H=getHist(),R=range(hm);
+    var cur=H.filter(function(x){return x.ts>=R[0]&&x.ts<R[1]}).sort(function(a,b){return b.ts-a.ts});
+    var tu=0,tb=0,ct={};
+    cur.forEach(function(x){tu+=x.u;tb+=x.b;for(var k in x.ct)ct[k]=(ct[k]||0)+x.ct[k]});
+    var o='<div class="seg">'+[['w','Semana'],['m','Mes'],['a','Todo']].map(function(x){return '<button data-hm="'+x[0]+'"'+(hm===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+    if(!cur.length){o+='<div class="mu">Aún no hay compras guardadas en este período.</div>'}
+    else{
+      o+='<div class="big">'+usd(tu)+'</div><div class="mu">≈ '+bs(tb)+' (a la tasa de cada día) · '+cur.length+' compra'+(cur.length>1?'s':'')+' · promedio '+usd(tu/cur.length)+'</div>';
+      if(R[2]){
+        var pu=0;H.forEach(function(x){if(x.ts>=R[2]&&x.ts<R[3])pu+=x.u});
+        if(pu>0){var dp=(tu-pu)/pu*100;o+='<div class="mu" style="margin-top:4px">'+(dp>=0?'▲ ':'▼ ')+fmt(Math.abs(dp),0)+'% frente a '+(hm==='w'?'la semana pasada':'el mes pasado')+' ('+usd(pu)+')</div>'}
+      }
+      o+='<div style="margin-top:6px">'+catBars(ct,tu)+'</div><div style="margin-top:14px"><strong>Compras</strong></div>';
+      cur.slice(0,20).forEach(function(x){
+        var d=new Date(x.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'});
+        o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+d+(x.st?' · '+esc(x.st):'')+'</b><div class="mu">'+x.it.length+' prod. · '+(x.m==='c'?'Cashea '+fmt(x.p,0)+'%':'Normal')+'</div></div>'+
+          '<div style="text-align:right"><b>'+usd(x.u)+'</b><div class="mu">'+bs(x.b)+'</div></div>'+
+          '<button data-rep="'+x.id+'" aria-label="Repetir compra">↺</button><button data-hdel="'+x.id+'" aria-label="Eliminar compra">'+(hArm===x.id?'¿Seguro?':'🗑')+'</button></div>';
+      });
+      if(cur.length>20)o+='<div class="mu" style="margin-top:6px">Mostrando las 20 más recientes.</div>';
+    }
+    o+='<button id="hCsv" style="width:100%;margin-top:12px"'+(H.length?'':' disabled')+'>⬇️ Exportar todo a CSV (respaldo)</button>'+
+       '<div class="mu" style="margin-top:6px">El historial se guarda solo en este teléfono y funciona sin internet. Si borras los datos del navegador, se pierde: exporta un respaldo de vez en cuando.</div>';
+    $('histBody').innerHTML=o;
+  }
+  function exportCsv(){
+    var H=getHist(),q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+    var rows=[['fecha','lugar','pago','tasa_bcv','producto','categoria','cantidad','precio','moneda']];
+    H.forEach(function(x){
+      var d=new Date(x.ts).toISOString().slice(0,10);
+      x.it.forEach(function(it){rows.push([d,x.st,x.m==='c'?'Cashea':'Normal',x.r,it.n,catLabel(it.k).replace(/^\S+\s/,''),it.q,it.p,it.c==='USD'?'USD':'Bs'])});
+    });
+    var txt='\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n');
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+    a.download='compras-cashea-bcv.csv';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},1500);
+  }
+  $('hSave').onclick=function(){
+    if(!lastCalc||lastCalc.T<=0){hmsg('Agrega productos y la tasa BCV primero.');return}
+    var rec={id:Date.now(),ts:Date.now(),u:lastCalc.T,b:lastCalc.TB,r:lastCalc.r,m:$('hPay').value,p:lastCalc.P,st:$('hPlace').value.trim(),ct:lastCalc.ct,
+      it:items.filter(function(it){return num(it.p)}).map(function(it){return {n:it.n,p:it.p,q:it.q,c:it.c,k:it.k||'otros'}})};
+    var H=getHist();H.push(rec);
+    if(!svOk('cc_hist',JSON.stringify(H))){hmsg('No se pudo guardar: el almacenamiento está lleno.');return}
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+    items=[blank()];render();calc();$('hPlace').value='';
+    hmsg('✓ Compra guardada: '+usd(rec.u)+' · lista limpiada');
+    histRender();
+  };
+  $('hBtn').onclick=function(){var d=$('hist');d.open=true;histRender();d.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('hist').addEventListener('toggle',function(){if(this.open)histRender()});
+  $('histBody').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.hm){hm=b.dataset.hm;hArm=0;histRender();return}
+    if(b.id==='hCsv'){exportCsv();return}
+    if(b.dataset.rep){
+      var x=getHist().filter(function(z){return z.id===+b.dataset.rep})[0];if(!x)return;
+      items=JSON.parse(JSON.stringify(x.it));if(!items.length)items=[blank()];
+      render();calc();window.scrollTo({top:0,behavior:'smooth'});hmsg('↺ Compra cargada en la lista');return;
+    }
+    if(b.dataset.hdel){
+      var id=+b.dataset.hdel;
+      if(hArm!==id){hArm=id;histRender();clearTimeout(hArmT);hArmT=setTimeout(function(){hArm=0;histRender()},3000);return}
+      svOk('cc_hist',JSON.stringify(getHist().filter(function(z){return z.id!==id})));hArm=0;histRender();
+    }
+  });
+
+  /* ===== Listas guardadas ===== */
+  var msgT=0;
+  function lmsg(t){var m=$('listMsg');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(function(){m.textContent=''},2800)}
+  function getLists(){try{var o=JSON.parse(ld('cc_lists'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+  function fillLists(sel){
+    var L=getLists(),ks=Object.keys(L).sort(),h='';
+    ks.forEach(function(k){h+='<option value="'+esc(k)+'"'+(k===sel?' selected':'')+'>'+esc(k)+' ('+L[k].length+')</option>'});
+    $('listSel').innerHTML=h||'<option value="">Sin listas guardadas</option>';
+    $('listLoad').disabled=!ks.length;$('listDel').disabled=!ks.length;
+  }
+  $('listSave').onclick=function(){
+    var nm=$('listName').value.trim();
+    if(!nm){$('listName').focus();return}
+    var cur=items.filter(function(it){return num(it.p)||it.n});
+    if(!cur.length){lmsg('Agrega al menos un producto para guardar.');return}
+    var L=getLists(),ex=!!L[nm];
+    L[nm]=JSON.parse(JSON.stringify(cur));
+    sv('cc_lists',JSON.stringify(L));fillLists(nm);$('listName').value='';
+    lmsg('✓ Lista “'+nm+'” '+(ex?'actualizada':'guardada'));
+  };
+  $('listLoad').onclick=function(){
+    var L=getLists(),k=$('listSel').value;if(!L[k])return;
+    items=JSON.parse(JSON.stringify(L[k]));if(!items.length)items=[blank()];
+    render();calc();lmsg('✓ Lista “'+k+'” cargada');
+  };
+  var delArm=0;
+  $('listDel').onclick=function(){
+    var b=$('listDel'),k=$('listSel').value;if(!k)return;
+    if(!delArm){delArm=1;b.textContent='¿Seguro?';setTimeout(function(){delArm=0;b.textContent='🗑'},3000);return}
+    var L=getLists();delete L[k];sv('cc_lists',JSON.stringify(L));delArm=0;b.textContent='🗑';fillLists();lmsg('Lista eliminada');
+  };
+  fillLists();
+
+  render();calc();initRate();
+})();
+</script>
+<script>
+(function(){
+  var ban=document.getElementById('install'),msg=document.getElementById('instMsg'),btn=document.getElementById('instBtn'),cls=document.getElementById('instX'),dp=null;
+  function lg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function ls(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  }
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(standalone)return;
+  function show(){if(Date.now()<(parseInt(lg('cc_inst_snooze'))||0))return;ban.hidden=false}
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();dp=e;btn.hidden=false;
+    setTimeout(show,2300);
+  });
+  window.addEventListener('appinstalled',function(){ban.hidden=true;dp=null});
+  btn.onclick=function(){
+    if(!dp)return;
+    dp.prompt();
+    dp.userChoice.then(function(){dp=null;ban.hidden=true});
+  };
+  cls.onclick=function(){ban.hidden=true;ls('cc_inst_snooze',String(Date.now()+7*864e5))};
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios){
+    msg.innerHTML='Toca <b style="display:inline">Compartir</b> (⬆︎) y luego <b style="display:inline">“Agregar a inicio”</b>';
+    setTimeout(show,2600);
+  }
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById('shareApp');
+  if(!b)return;
+  b.onclick=function(){
+    var url=location.href.split('#')[0].split('?')[0];
+    var text='Calcula tus compras con la tasa oficial del BCV y Cashea 🛒';
+    if(navigator.share){
+      navigator.share({title:'Calculadora Cashea + BCV',text:text,url:url}).catch(function(){});
+    }else{
+      window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url),'_blank');
+    }
+  };
+})();
+</script>
+</body>
+</html>

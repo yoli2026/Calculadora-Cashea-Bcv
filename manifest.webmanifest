@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Calculadora Cashea + BCV",
+  "short_name": "Cashea+BCV",
+  "description": "Suma tus compras, convierte con la tasa oficial del BCV y calcula tu pago con Cashea.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a7d4b",
+  "theme_color": "#0a7d4b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
