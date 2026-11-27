@@ -20,7 +20,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-main{max-width:560px;margin:0 auto;padding:12px 12px 120px}
+main{max-width:560px;margin:0 auto;padding:12px 12px 170px}
 header{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
 header svg{width:42px;height:42px;flex:none}
 h1{font-size:1.15rem;margin:0;line-height:1.2}
@@ -57,7 +57,8 @@ button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight
 .rinfo{font-size:.8rem;margin-top:10px;color:var(--mu);line-height:1.35}
 .rinfo b{color:var(--tx)}
 textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:8px}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.1)}
+#bar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:10px;background:var(--card);border-top:1px solid var(--bd);padding:8px 14px;box-shadow:0 -4px 16px rgba(0,0,0,.1)}
+body:not([data-tab="comprar"]) #bar{display:none}
 #bar div{flex:1;min-width:0}
 #bar small{display:block;color:var(--mu);font-size:.72rem}
 #bar b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -74,7 +75,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:12px;b
 @keyframes drop{from{transform:translateY(-44px);opacity:0}to{transform:none;opacity:1}}
 @keyframes ld{to{width:100%}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
-#install{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:10px;max-width:540px;margin:0 auto;background:var(--card);border:1px solid var(--ac);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:up .35s ease both}
+#install{position:fixed;left:10px;right:10px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:10px;max-width:540px;margin:0 auto;background:var(--card);border:1px solid var(--ac);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:up .35s ease both}
 #install[hidden],#install button[hidden]{display:none}
 #install img{border-radius:10px;flex:none}
 #install div{flex:1;min-width:0;font-size:.82rem;line-height:1.3}
@@ -91,11 +92,24 @@ button:disabled{opacity:.45;cursor:default}
 .hrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--bd)}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+#nav button{flex:1;position:relative;border:0;border-radius:0;background:none;min-height:60px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.68rem;color:var(--mu)}
+#nav button.on{color:var(--ac);font-weight:700}
+#nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
+#nav i{font-style:normal;font-size:1.35rem;line-height:1}
+.bdg{position:absolute;top:5px;left:calc(50% + 6px);background:var(--mu);color:var(--card);border-radius:10px;font-style:normal;font-size:.65rem;min-width:16px;padding:0 4px;line-height:16px;text-align:center}
+.bdg.urg{background:var(--rd);color:#fff}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:9;max-width:90%;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center}
+#toast[hidden]{display:none}
+#updToast{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:8;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--ac);color:var(--on);border-radius:14px;padding:10px 12px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#updToast[hidden]{display:none}
+#updToast span{flex:1}
+#updToast button{min-height:38px;flex:none;background:var(--card);color:var(--tx)}
 details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex;align-items:center}
 @keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
-<body>
+<body data-tab="comprar">
 
 <div id="splash" role="status" aria-live="polite">
   <svg class="lg" viewBox="0 0 120 120" aria-hidden="true">
@@ -107,18 +121,16 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <h2>Cashea + BCV</h2>
   <p>Tu calculadora de compras</p>
   <div class="ld"><i></i></div>
-  <p style="font-size:.85rem">Iniciando aplicación…</p>
+  <p style="font-size:.85rem">Iniciando aplicación… · <span class="appv"></span></p>
 </div>
 
 <main>
 <header>
   <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0a7d4b"/><path d="M26 40h11l8 34h40l8-26H42" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="90" r="6" fill="#fff"/><circle cx="82" cy="90" r="6" fill="#fff"/><circle cx="76" cy="36" r="16" fill="#ffd54a"/><text x="76" y="43" text-anchor="middle" font-size="20" font-weight="700" fill="#0a7d4b" font-family="system-ui,sans-serif">$</text></svg>
-  <div><h1>Calculadora Cashea + BCV</h1><p>Suma, convierte y decide cómo pagar</p></div>
-  <button id="hBtn" aria-label="Ver historial" style="margin-left:auto;flex:none;min-height:42px;width:46px;padding:0">📈</button>
+  <div><h1>Calculadora Cashea + BCV</h1><p>Suma, convierte y decide cómo pagar · <b class="appv"></b></p></div>
 </header>
 
-<div class="card" id="pendCard" hidden></div>
-
+<section class="tab" id="t-comprar">
 <div class="card">
   <div class="row c2">
     <div><label for="rate">Tasa BCV (Bs por $)</label><input id="rate" inputmode="decimal" autocomplete="off" placeholder="Ej: 926,36"></div>
@@ -136,14 +148,11 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <button class="p" id="add" style="width:100%">+ Agregar producto</button>
 </div>
 
-<div class="card">
-  <strong>📁 Listas guardadas</strong>
-  <div class="mu" style="margin:2px 0 10px">Guarda esta compra con un nombre para repetirla después</div>
-  <div style="display:flex;gap:8px"><input id="listName" style="min-width:0;flex:1" placeholder="Ej: Mercado semanal" autocomplete="off" maxlength="40"><button class="p" id="listSave" style="flex:none">Guardar</button></div>
-  <div style="display:flex;gap:8px;margin-top:8px"><select id="listSel" style="min-width:0;flex:1"></select><button id="listLoad" style="flex:none">Cargar</button><button id="listDel" style="flex:none" aria-label="Eliminar lista">🗑</button></div>
-  <div class="mu" id="listMsg" style="margin-top:6px;min-height:1.2em"></div>
-</div>
+<button class="p" id="goPay" style="width:100%">Ver cómo pagar →</button>
+<button id="clear" style="width:100%;margin-top:8px">Limpiar productos</button>
+</section>
 
+<section class="tab" id="t-pagar" hidden>
 <div class="card">
   <div class="row c3">
     <div><label for="lvl">Nivel Cashea</label><select id="lvl"></select></div>
@@ -172,9 +181,28 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 
 <div class="row c2" style="margin-bottom:8px"><button id="copy">📋 Copiar resumen</button><button id="wa">💬 WhatsApp</button></div>
 <textarea id="shareBox" hidden rows="7"></textarea>
-<button id="clear" style="width:100%">Limpiar productos</button>
-<button class="p" id="shareApp" style="width:100%;margin-top:8px">📲 Compartir app</button>
-<details class="card" id="hist" style="margin-top:14px"><summary>📈 Historial de compras</summary><div id="histBody"></div></details>
+</section>
+
+<section class="tab" id="t-cuotas" hidden>
+<div class="card" id="pendCard"></div>
+</section>
+
+<section class="tab" id="t-historial" hidden>
+<div class="card" id="hist"><strong>📈 Historial de compras</strong><div id="histBody"></div></div>
+</section>
+
+<section class="tab" id="t-mas" hidden>
+<div class="card">
+  <strong>📁 Listas guardadas</strong>
+  <div class="mu" style="margin:2px 0 10px">Guarda esta compra con un nombre para repetirla después</div>
+  <div style="display:flex;gap:8px"><input id="listName" style="min-width:0;flex:1" placeholder="Ej: Mercado semanal" autocomplete="off" maxlength="40"><button class="p" id="listSave" style="flex:none">Guardar</button></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><select id="listSel" style="min-width:0;flex:1"></select><button id="listLoad" style="flex:none">Cargar</button><button id="listDel" style="flex:none" aria-label="Eliminar lista">🗑</button></div>
+  <div class="mu" id="listMsg" style="margin-top:6px;min-height:1.2em"></div>
+</div>
+
+<button class="p" id="shareApp" style="width:100%;margin-top:0;margin-bottom:12px">📲 Compartir app</button>
+<details class="card" id="novs"><summary>📝 Novedades · <span class="appv" style="margin-left:4px"></span></summary><div id="novBody" style="margin-top:8px"></div></details>
+</section>
 </main>
 
 <div id="install" hidden role="dialog" aria-label="Instalar aplicación">
@@ -183,6 +211,18 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <button class="p" id="instBtn" hidden>Instalar</button>
   <button id="instX" aria-label="Cerrar">✕</button>
 </div>
+
+<div id="toast" hidden role="status"></div>
+
+<nav id="nav" aria-label="Secciones">
+  <button data-tab="comprar" class="on" aria-current="page"><i>🛒</i>Comprar</button>
+  <button data-tab="pagar"><i>💳</i>Pagar</button>
+  <button data-tab="cuotas"><i>🟡</i>Cuotas<em id="nBdg" class="bdg" hidden></em></button>
+  <button data-tab="historial"><i>📈</i>Historial</button>
+  <button data-tab="mas"><i>⚙️</i>Más</button>
+</nav>
+
+<div id="updToast" hidden role="status"><span>🔄 Se instaló una versión nueva de la app.</span><button id="updBtn">Recargar</button></div>
 
 <div id="bar">
   <div><small>💵 Pago normal</small><b id="bN">—</b></div>
@@ -460,11 +500,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(!svOk('cc_hist',JSON.stringify(H))){hmsg('No se pudo guardar: el almacenamiento está lleno.');return}
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     items=[blank()];render();calc();$('hPlace').value='';
-    hmsg('✓ Compra guardada: '+usd(rec.u)+(rec.cu?' · '+rec.cu.length+' cuotas registradas':'')+' · lista limpiada');
-    setFirst();histRender();pendRender();
+    toast('✓ Compra guardada: '+usd(rec.u)+(rec.cu?' · '+rec.cu.length+' cuotas registradas':'')+' · lista limpiada');
+    setFirst();histRender();pendRender();showTab('historial');
   };
-  $('hBtn').onclick=function(){var d=$('hist');d.open=true;histRender();d.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('hist').addEventListener('toggle',function(){if(this.open)histRender()});
   $('histBody').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.hm){hm=b.dataset.hm;hArm=0;histRender();return}
@@ -472,7 +510,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(b.dataset.rep){
       var x=getHist().filter(function(z){return z.id===+b.dataset.rep})[0];if(!x)return;
       items=JSON.parse(JSON.stringify(x.it));if(!items.length)items=[blank()];
-      render();calc();window.scrollTo({top:0,behavior:'smooth'});hmsg('↺ Compra cargada en la lista');return;
+      render();calc();showTab('comprar');toast('↺ Compra cargada en la lista');return;
     }
     if(b.dataset.hdel){
       var id=+b.dataset.hdel;
@@ -500,11 +538,11 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function setBadge(n){try{if(navigator.setAppBadge){if(n>0)navigator.setAppBadge(n);else if(navigator.clearAppBadge)navigator.clearAppBadge()}}catch(e){}}
   function pendRender(){
     var L=pendList(),card=$('pendCard');
-    if(!L.length&&!lastPaid){card.hidden=true;setBadge(0);return}
+    if(!L.length&&!lastPaid){card.hidden=false;card.innerHTML='<strong>🟡 Cuotas de Cashea pendientes</strong><div class="mu" style="margin-top:8px">No tienes cuotas pendientes. Cuando guardes una compra pagada con Cashea, sus cuotas aparecerán aquí.</div>';setBadge(0);navBadge(0,0);return}
     card.hidden=false;
     var r=num(rate.value),tot=0,urgent=0;
     L.forEach(function(z){tot+=z.c.u;if(dayDiff(z.c.d)<=2)urgent++});
-    setBadge(urgent);
+    setBadge(urgent);navBadge(L.length,urgent);
     var o='<strong>🟡 Cuotas de Cashea pendientes</strong>';
     if(L.length)o+='<div class="big" style="margin-top:6px">'+usd(tot)+'</div><div class="mu">'+(r?'≈ '+bs(tot*r)+' a la tasa de hoy · ':'')+L.length+' cuota'+(L.length>1?'s':'')+'</div>';
     else o+='<div class="mu" style="margin-top:6px">¡No tienes cuotas pendientes!</div>';
@@ -555,6 +593,24 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},1500);
   }
 
+  /* ===== Navegación por pestañas ===== */
+  var TABS=['comprar','pagar','cuotas','historial','mas'];
+  function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2800)}
+  function navBadge(n,u){var b=$('nBdg');b.hidden=!n;b.textContent=n;b.className='bdg'+(u?' urg':'')}
+  function showTab(t){
+    TABS.forEach(function(x){$('t-'+x).hidden=(x!==t)});
+    document.body.setAttribute('data-tab',t);
+    Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){
+      var on=b.dataset.tab===t;b.classList.toggle('on',on);
+      if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+    if(t==='historial')histRender();
+    if(t==='cuotas')pendRender();
+    window.scrollTo(0,0);
+  }
+  $('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.tab)showTab(b.dataset.tab)});
+  $('goPay').onclick=function(){showTab('pagar')};
+
   /* ===== Listas guardadas ===== */
   var msgT=0;
   function lmsg(t){var m=$('listMsg');m.textContent=t;clearTimeout(msgT);msgT=setTimeout(function(){m.textContent=''},2800)}
@@ -578,7 +634,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('listLoad').onclick=function(){
     var L=getLists(),k=$('listSel').value;if(!L[k])return;
     items=JSON.parse(JSON.stringify(L[k]));if(!items.length)items=[blank()];
-    render();calc();lmsg('✓ Lista “'+k+'” cargada');
+    render();calc();showTab('comprar');toast('✓ Lista “'+k+'” cargada');
   };
   var delArm=0;
   $('listDel').onclick=function(){
@@ -598,6 +654,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function ls(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   if('serviceWorker' in navigator&&location.protocol!=='file:'){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+    var hadCtl=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtl){hadCtl=true;return}document.getElementById('updToast').hidden=false});
+    document.getElementById('updBtn').onclick=function(){location.reload()};
   }
   var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(standalone)return;
@@ -633,6 +692,30 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url),'_blank');
     }
   };
+})();
+</script>
+<script>
+(function(){
+  var APP_VERSION='2.0';
+  var CHANGELOG=[
+    ['2.0','Navegación por pestañas (Comprar, Pagar, Cuotas, Historial y Más): en cada pantalla ves solo lo esencial.'],
+    ['1.9','Número de versión visible en la app, lista de novedades y aviso cuando hay una versión nueva.'],
+    ['1.8','Control de cuotas pendientes de Cashea y recordatorios al calendario.'],
+    ['1.7','Categorías por producto e historial de compras (semana, mes y todo) con respaldo en CSV.'],
+    ['1.6','Calendario de cuotas, alza estimada de la tasa, cupo disponible y listas guardadas.'],
+    ['1.5','Botón para compartir la app.'],
+    ['1.4','App instalable en el celular y uso sin internet.'],
+    ['1.3','Tasa BCV automática con ajuste manual.'],
+    ['1.2','Versión para celular y pantalla de inicio.'],
+    ['1.1','Comparación Cashea vs pago normal, presupuesto y resumen para compartir.'],
+    ['1.0','Primera versión: suma de productos, conversión con la tasa BCV y cálculo de Cashea.']
+  ];
+  Array.prototype.forEach.call(document.querySelectorAll('.appv'),function(el){el.textContent='v'+APP_VERSION});
+  var h='';
+  CHANGELOG.forEach(function(c,i){
+    h+='<div class="line"><span><b>v'+c[0]+'</b>'+(i===0?' <span class="mu">(actual)</span>':'')+'</span></div><div class="mu" style="padding:2px 0 8px">'+c[1]+'</div>';
+  });
+  document.getElementById('novBody').innerHTML=h;
 })();
 </script>
 </body>
