@@ -93,6 +93,26 @@ button:disabled{opacity:.45;cursor:default}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
+#tour{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40}
+#tourShield{position:fixed;top:0;left:0;right:0;bottom:0;background:transparent}
+#tourHole{position:fixed;border-radius:14px;border:2px solid #ffd54a;box-shadow:0 0 0 9999px rgba(0,0,0,.58);pointer-events:none}
+#tourHole.nt{border-color:transparent;border-radius:0}
+#tourCard{position:fixed;left:10px;right:10px;margin:0 auto;max-width:520px;background:var(--card);color:var(--tx);border:1px solid var(--ac);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#tourCard.top{top:calc(10px + env(safe-area-inset-top,0px))}
+#tourCard.bot{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.tc-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mu)}
+.tc-top button{min-height:34px;padding:0 12px;font-size:.8rem}
+.tprog{height:4px;background:var(--bd);border-radius:3px;overflow:hidden;margin:8px 0 2px}
+.tprog i{display:block;height:100%;background:var(--ac)}
+#tourCard h3{margin:8px 0 4px;font-size:1.05rem}
+#tourCard p{margin:0 0 12px;font-size:.92rem;line-height:1.42}
+.tc-btns{display:flex;gap:8px}.tc-btns button{flex:1}
+.tc-foot{display:flex;justify-content:space-between;margin-top:6px}
+.lnk{border:0;background:none;color:var(--mu);font-size:.8rem;min-height:34px;padding:0 2px;text-decoration:underline}
+#tourBubble{position:fixed;right:12px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;background:var(--ac);border-radius:26px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#tourBubble[hidden]{display:none}
+#tourBubble button{border:0;background:none;color:var(--on);border-radius:0;min-height:44px;padding:0 14px;font-weight:600}
+#tourBubble button+button{padding:0 12px;border-left:1px solid rgba(255,255,255,.35)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:38px;padding:0 14px;border-radius:20px;font-size:.88rem;background:var(--card)}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -131,6 +151,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 <header>
   <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0a7d4b"/><path d="M26 40h11l8 34h40l8-26H42" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="90" r="6" fill="#fff"/><circle cx="82" cy="90" r="6" fill="#fff"/><circle cx="76" cy="36" r="16" fill="#ffd54a"/><text x="76" y="43" text-anchor="middle" font-size="20" font-weight="700" fill="#0a7d4b" font-family="system-ui,sans-serif">$</text></svg>
   <div><h1>Calculadora Cashea + BCV</h1><p>Suma, convierte y decide cómo pagar · <b class="appv"></b></p></div>
+  <button id="tourBtn" aria-label="Abrir la guía de la app" style="margin-left:auto;flex:none;min-height:42px;min-width:42px;padding:0;font-weight:700;border-radius:21px">?</button>
 </header>
 
 <section class="tab" id="t-comprar">
@@ -221,6 +242,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </div>
 
 <div class="card">
+  <strong>🎓 Guía de la app</strong>
+  <div class="mu" style="margin:2px 0 10px">Un recorrido corto que explica cada función. También la abres con el botón ? de arriba.</div>
+  <button class="p" id="tourOpen" style="width:100%">Ver la guía</button>
+  <label style="display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:.9rem;color:var(--tx)"><input type="checkbox" id="tourAuto" style="width:22px;min-height:22px;flex:none"> Mostrar la guía al abrir la app</label>
+</div>
+
+<div class="card">
   <strong>💾 Respaldo de tus datos</strong>
   <div class="mu" style="margin:2px 0 10px">Guarda historial, listas y ajustes en un archivo. Sirve para cambiar de teléfono o si borras los datos del navegador.</div>
   <div class="row c2"><button id="bkOut">⬇️ Descargar respaldo</button><button id="bkIn">⬆️ Restaurar respaldo</button></div>
@@ -239,6 +267,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <button class="p" id="instBtn" hidden>Instalar</button>
   <button id="instX" aria-label="Cerrar">✕</button>
 </div>
+
+<div id="tour" hidden>
+  <div id="tourShield"></div>
+  <div id="tourHole" class="nt"></div>
+  <div id="tourCard" class="bot" role="dialog" aria-live="polite" aria-label="Guía de la app"></div>
+</div>
+<div id="tourBubble" hidden><button id="tbOpen">🎓 Guía</button><button id="tbX" aria-label="Cerrar la guía">✕</button></div>
 
 <div id="toast" hidden role="status"></div>
 
@@ -741,6 +776,91 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     rd.readAsText(f);
   };
 
+  /* ===== Guía paso a paso ===== */
+  var tcur=0;
+  var TSTEPS=[
+    {tab:'comprar',t:'👋 Bienvenida',d:'Esta guía te muestra cada parte de la app en un par de minutos. Puedes minimizarla o desactivarla cuando quieras, y volver a abrirla con el botón ? de arriba.'},
+    {tab:'comprar',el:function(){return $('nav')},t:'Cinco botones para moverte',d:'Comprar, Pagar, Cuotas, Historial y Más. Mientras compras solo necesitas Comprar y Pagar: lo demás está en su pestaña para que no estorbe.'},
+    {tab:'comprar',el:function(){return document.querySelector('#t-comprar .card')},t:'💱 Tasa BCV y presupuesto',d:'La tasa se actualiza sola con la oficial. Si escribes otra, la app usa la tuya (modo manual) y puedes volver al automático con un toque. Con un presupuesto verás una barra que te avisa si te pasas.'},
+    {tab:'comprar',el:function(){return $('add').closest('.card')},t:'🛒 Productos',d:'Agrega cada producto con su precio, la moneda (Bs o $), la cantidad y su categoría. Debajo ves cuánto es en la otra moneda. Los que ya compraste aparecen como botones rápidos y sugerencias.'},
+    {tab:'comprar',el:function(){return $('bar')},fixed:1,t:'💵 Tu total siempre a la vista',d:'Esta barra te dice cuánto pagas normal y cuánto pagas hoy si usas Cashea, mientras sigues agregando productos.'},
+    {tab:'comprar',el:function(){return $('goPay')},t:'Cuando termines',d:'Toca “Ver cómo pagar” para pasar a la pestaña Pagar.'},
+    {tab:'pagar',el:function(){return document.querySelector('#t-pagar .card')},t:'🟡 Tu nivel de Cashea',d:'Elige tu nivel, el % de inicial y las cuotas. Si pones tu cupo, te avisa cuando te pasas. El alza de la tasa sirve para estimar cuánto pagarás en Bs en cada cuota.'},
+    {tab:'pagar',el:function(){return $('out')},t:'⚖️ Normal vs Cashea',d:'Compara lado a lado lo que pagas hoy. Más abajo: el calendario de cuotas con fechas, en qué categoría se va tu dinero y el total.'},
+    {tab:'pagar',el:function(){return $('mix')},t:'💵 Pago mixto y vuelto',d:'Si pagas con dólares y bolívares a la vez, anota cuánto entregas y te dice el vuelto o lo que falta. Incluye un campo opcional para el IGTF.'},
+    {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar y cómo pagaste. Si fue con Cashea, la app registra tus cuotas. Después limpia la lista para la próxima.'},
+    {tab:'pagar',el:function(){return $('copy').parentNode},t:'📤 Compartir el resumen',d:'Copia el resumen de la compra o mándalo por WhatsApp con un toque.'},
+    {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Toca ✓ cuando pagues una, y usa el botón del calendario para recibir recordatorios en tu teléfono.'},
+    {tab:'historial',el:function(){return $('hist')},t:'📈 Historial',d:'Mira cuánto gastaste en la semana, el mes o en total, y en qué categorías. Con ↺ repites una compra, y con el CSV te llevas tus datos.'},
+    {tab:'mas',el:function(){return document.querySelector('#t-mas .card')},t:'📁 Listas guardadas',d:'Guarda tu mercado de siempre con un nombre y cárgalo cuando lo necesites.'},
+    {tab:'mas',el:function(){return $('bkOut').closest('.card')},t:'💾 Respaldo',d:'Tus datos viven en este teléfono. Descarga un respaldo de vez en cuando y restáuralo si cambias de teléfono o borras los datos.'},
+    {tab:'comprar',t:'🎉 Listo',d:'Ya conoces la app. Si algo se te olvida, toca el botón ? de arriba o abre Más → Guía de la app.'}
+  ];
+  function tourSync(){$('tourAuto').checked=ld('cc_tour_off')!=='1'&&ld('cc_tour_seen')!=='1'}
+  function tourCard(){
+    var st=TSTEPS[tcur],n=TSTEPS.length,last=tcur===n-1;
+    $('tourCard').innerHTML='<div class="tc-top"><span>Paso '+(tcur+1)+' de '+n+'</span><button id="tMin">Minimizar ▾</button></div>'+
+      '<div class="tprog"><i style="width:'+((tcur+1)/n*100)+'%"></i></div><h3>'+st.t+'</h3><p>'+st.d+'</p>'+
+      '<div class="tc-btns">'+(tcur>0?'<button id="tPrev">← Atrás</button>':'')+'<button class="p" id="tNext">'+(last?'¡Listo!':'Siguiente →')+'</button></div>'+
+      (last?'':'<div class="tc-foot"><button class="lnk" id="tSkip">Omitir guía</button><button class="lnk" id="tOff">No volver a mostrar</button></div>');
+  }
+  function tourPlace(scroll){
+    if($('tour').hidden)return;
+    var st=TSTEPS[tcur],el=st.el?st.el():null,hole=$('tourHole'),card=$('tourCard');
+    if(!el||!(el.offsetWidth||el.offsetHeight)){
+      hole.className='nt';hole.style.left='50%';hole.style.top='45%';hole.style.width='0px';hole.style.height='0px';card.className='bot';return;
+    }
+    if(scroll&&!st.fixed)el.scrollIntoView({block:'center',behavior:'smooth'});
+    var r=el.getBoundingClientRect(),pad=6;
+    hole.className='';
+    hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';
+    hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
+    card.className=((r.top+r.height/2)>window.innerHeight*0.5)?'top':'bot';
+  }
+  function tourShow(){
+    var st=TSTEPS[tcur];
+    if(st.tab)showTab(st.tab);
+    tourCard();
+    setTimeout(function(){tourPlace(true)},60);
+    setTimeout(function(){tourPlace(false)},420);
+  }
+  function tourStart(i){
+    tcur=i||0;$('tourBubble').hidden=true;$('tour').hidden=false;tourShow();
+  }
+  function tourMin(){
+    sv('cc_tour_min',String(tcur));$('tour').hidden=true;
+    $('tbOpen').textContent='🎓 Guía '+(tcur+1)+'/'+TSTEPS.length;$('tourBubble').hidden=false;
+  }
+  function tourEnd(){
+    $('tour').hidden=true;$('tourBubble').hidden=true;
+    sv('cc_tour_seen','1');sv('cc_tour_min','');tourSync();showTab('comprar');
+  }
+  $('tourCard').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='tNext'){if(tcur>=TSTEPS.length-1){tourEnd()}else{tcur++;tourShow()}}
+    else if(b.id==='tPrev'){if(tcur>0){tcur--;tourShow()}}
+    else if(b.id==='tMin')tourMin();
+    else if(b.id==='tSkip'){tourEnd();toast('Puedes abrir la guía con el botón ? de arriba')}
+    else if(b.id==='tOff'){sv('cc_tour_off','1');tourEnd();toast('Guía desactivada. Vuelve a abrirla desde Más → Guía de la app')}
+  });
+  $('tbOpen').onclick=function(){tourStart(parseInt(ld('cc_tour_min'))||tcur)};
+  $('tbX').onclick=function(){$('tourBubble').hidden=true;sv('cc_tour_seen','1');sv('cc_tour_min','');tourSync()};
+  $('tourBtn').onclick=function(){tourStart(0)};
+  $('tourOpen').onclick=function(){tourStart(0)};
+  $('tourAuto').onchange=function(){
+    if(this.checked){sv('cc_tour_off','0');sv('cc_tour_seen','0');sv('cc_tour_min','');toast('La guía aparecerá al abrir la app')}
+    else{sv('cc_tour_off','1');toast('La guía ya no aparecerá sola')}
+  };
+  window.addEventListener('scroll',function(){tourPlace(false)},{passive:true});
+  window.addEventListener('resize',function(){tourPlace(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('tour').hidden)tourMin()});
+  function tourInit(){
+    tourSync();
+    var off=ld('cc_tour_off')==='1',seen=ld('cc_tour_seen')==='1',m=ld('cc_tour_min');
+    if(m!==null&&m!==''&&!seen){tcur=parseInt(m)||0;$('tbOpen').textContent='🎓 Guía '+(tcur+1)+'/'+TSTEPS.length;$('tourBubble').hidden=false}
+    else if(!off&&!seen)setTimeout(function(){tourStart(0)},2600);
+  }
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2800)}
@@ -793,7 +913,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   fillLists();
 
   $('mixIgtf').value=ld('cc_igtf')||'';
-  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();
+  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();
 })();
 </script>
 <script>
@@ -845,8 +965,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='2.1';
+  var APP_VERSION='2.2';
   var CHANGELOG=[
+    ['2.2','Guía interactiva paso a paso: se puede minimizar, desactivar y volver a abrir cuando quieras.'],
     ['2.1','Respaldo con opción de restaurar, productos frecuentes (sugerencias y botones rápidos) y pago mixto con vuelto.'],
     ['2.0','Navegación por pestañas (Comprar, Pagar, Cuotas, Historial y Más): en cada pantalla ves solo lo esencial.'],
     ['1.9','Número de versión visible en la app, lista de novedades y aviso cuando hay una versión nueva.'],
@@ -868,14 +989,5 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   document.getElementById('novBody').innerHTML=h;
 })();
 </script>
-  <!-- ===== PWA Fase 1: íconos y colores iPhone/Android ===== -->
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Cashea + BCV">
-<meta name="theme-color" content="#0b7b4b">
-<!-- ===== Fin bloque Fase 1 ===== -->
 </body>
 </html>
