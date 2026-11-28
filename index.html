@@ -183,6 +183,23 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <div class="chips" id="budChips" style="margin-top:10px"><span class="mu" style="align-self:center">Presupuesto rápido:</span><button class="chip" data-bud="20">$20</button><button class="chip" data-bud="50">$50</button><button class="chip" data-bud="100">$100</button><button class="chip" data-bud="200">$200</button></div>
 </div>
 
+<details class="card" id="shopCard"><summary id="shopSum">📝 Lista de compras</summary>
+  <div style="margin-top:10px">
+    <div style="display:flex;gap:8px"><input id="shopIn" style="min-width:0;flex:1" placeholder="Ej: arroz, leche x2, harina" autocomplete="off" enterkeyhint="done"><button class="p" id="shopAdd" style="flex:none">Agregar</button></div>
+    <div class="mu" style="margin-top:4px;font-size:.78rem">Escribe varios separados por coma. En el súper, marca ✓ cada uno al ponerlo en el carrito y pasa a Productos para ponerle el precio.</div>
+    <div id="shopList" style="margin-top:8px"></div>
+    <div class="row c2" style="margin-top:8px"><button id="shopSend">💬 Enviar lista</button><button id="shopClr">Quitar marcados</button></div>
+  </div>
+</details>
+
+<details class="card" id="convCard"><summary>🔁 Convertidor rápido</summary>
+  <div class="row c2" style="margin-top:10px">
+    <input id="cvAmt" inputmode="decimal" placeholder="Monto" autocomplete="off">
+    <select id="cvCur"><option value="VES">Bs → $</option><option value="USD">$ → Bs</option></select>
+  </div>
+  <div id="cvOut" style="margin-top:10px;font-size:1.05rem"></div>
+</details>
+
 <div class="card">
   <strong>Productos</strong>
   <div class="mu" style="margin:2px 0 10px">Precio, moneda y cantidad de cada uno</div>
@@ -191,6 +208,14 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <datalist id="dl"></datalist>
   <div id="freqBox"></div>
 </div>
+
+<details class="card" id="adjD"><summary>🏷️ Descuento e IVA</summary>
+  <div class="row c2" style="margin-top:10px">
+    <div><label for="disc">Descuento % (al total)</label><input id="disc" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <div><label for="iva">IVA % (si no está incluido)</label><input id="iva" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+  </div>
+  <div class="note">El descuento se resta primero y el IVA se suma después. Déjalos en 0 si los precios ya vienen finales.</div>
+</details>
 
 <button class="p" id="goPay" style="width:100%">Ver cómo pagar →</button>
 <button id="clear" style="width:100%;margin-top:8px">Limpiar productos</button>
@@ -358,6 +383,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   var cupo=$('cupo'),alza=$('alza');
   cupo.value=ld('cc_cupo')||'';
   alza.value=(ld('cc_alza')!==null&&ld('cc_alza')!=='')?ld('cc_alza'):'2';
+  $('disc').value=ld('cc_disc')||'';$('iva').value=ld('cc_iva')||'';
   lvl.value=sl&&LV[sl]?sl:'1';
   pct.value=sp!==null&&sp!==''?sp:LV[lvl.value];
   try{var a=JSON.parse(si);if(Array.isArray(a)&&a.length)items=a}catch(e){}
@@ -381,6 +407,12 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       lines.push('• '+(it.n||'Producto')+(q>1?' x'+q:'')+': '+(it.c==='USD'?usd(s):bs(s)));
       if(el)el.textContent=r?(it.c==='USD'?usd(s)+' ≈ '+bs(s*r):bs(s)+' ≈ '+usd(s/r)):'';
     });
+    var sub=T,dsc=Math.min(Math.max(num($('disc').value),0),100)/100,ivp=Math.max(num($('iva').value),0)/100;
+    var dAmt=sub*dsc,ivaAmt=(sub-dAmt)*ivp;
+    T=sub-dAmt+ivaAmt;
+    var fct=sub>0?T/sub:1;for(var kc in ct)ct[kc]*=fct;
+    $('adjD').querySelector('summary').textContent='🏷️ Descuento e IVA'+((dAmt>0||ivaAmt>0)?' · activo':'');
+    convRender();
     sv('cc_items',JSON.stringify(items));
     var Bd=num(bud.value),bi='';
     $('budChips').hidden=!!Bd;
@@ -427,17 +459,22 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       var li=function(t){return '<li>'+t+'</li>'};
       semCard='<div class="sem '+['g','y','r'][lv]+'"><div class="ic">'+['🟢','🟡','🔴'][lv]+'</div><div style="flex:1;min-width:0"><strong>Semáforo: '+['Conviene usar Cashea','Úsala con cuidado','Mejor no financiar por ahora'][lv]+'</strong><ul>'+why.map(li).join('')+info.map(li).join('')+'</ul><div class="mu" style="margin-top:6px;font-size:.75rem">Es una guía con los datos que ingresaste, no una decisión de Cashea.</div></div></div>';
     }
+    var adj='',adjTxt='';
+    if(dAmt>0||ivaAmt>0){
+      adj='<div class="line"><span class="mu">Subtotal</span><span>'+usd(sub)+'</span></div>'+(dAmt>0?'<div class="line"><span class="mu">Descuento '+fmt(dsc*100,1)+'%</span><span class="ok">− '+usd(dAmt)+'</span></div>':'')+(ivaAmt>0?'<div class="line"><span class="mu">IVA '+fmt(ivp*100,1)+'%</span><span>+ '+usd(ivaAmt)+'</span></div>':'');
+      adjTxt='Subtotal: '+usd(sub)+'\n'+(dAmt>0?'Descuento '+fmt(dsc*100,1)+'%: − '+usd(dAmt)+'\n':'')+(ivaAmt>0?'IVA '+fmt(ivp*100,1)+'%: + '+usd(ivaAmt)+'\n':'');
+    }
     lastCalc=T>0?{T:T,TB:TB,r:r,ct:ct,P:P,n:n,cuo:cuo,ini:ini}:null;
     var catCard=T>0?'<div class="card"><strong>📊 En qué se va el dinero</strong>'+catBars(ct,T)+'</div>':'';
     $('out').innerHTML=alertCard+semCard+'<div class="cmp">'+
       '<div class="card"><strong>💵 Pago normal</strong><div class="mu" style="margin-top:6px">Pagas hoy</div><div class="big">'+bs(TB)+'</div><div class="line"><span>En dólares</span><b>'+usd(T)+'</b></div></div>'+
       '<div class="card res"><strong>🟡 Con Cashea</strong><div class="mu" style="margin-top:6px">Pagas hoy ('+fmt(P,0)+'%)</div><div class="big">'+bs(ini*r)+'</div><div class="line"><span>Inicial</span><b>'+usd(ini)+'</b></div><div class="line"><span>'+n+' cuota'+(n>1?'s':'')+' de</span><b>'+usd(cuo)+'</b></div><div class="line"><span></span><b>≈ '+bs(cuo*r)+'</b></div></div></div>'+
       cal+
-      '<div class="card"><div class="line"><span>Total de la compra</span><b>'+usd(T)+' ≈ '+bs(TB)+'</b></div>'+
+      '<div class="card">'+adj+'<div class="line"><span>Total de la compra</span><b>'+usd(T)+' ≈ '+bs(TB)+'</b></div>'+
       '<div class="line"><span>Difieres con Cashea</span><b>'+usd(rest)+' ≈ '+bs(rest*r)+'</b></div>'+
       '<div class="line"><span class="mu">Tasa BCV usada</span><span class="mu">'+fmt(r,2)+' Bs/$</span></div>'+cupoMsg+
       '<div class="note">Las cuotas están en dólares: en Bs cambian con la tasa BCV del día de cada pago.</div></div>'+catCard;
-    lastText='🛒 Mi compra\n'+(lines.length?lines.join('\n')+'\n':'')+'\nTasa BCV: '+fmt(r,2)+' Bs/$\nTotal: '+usd(T)+' ≈ '+bs(TB)+'\n\nCon Cashea ('+fmt(P,0)+'% inicial):\nInicial hoy: '+usd(ini)+' ≈ '+bs(ini*r)+schedTxt+'\nTotal estimado: '+bs(totC)+' (tasa +'+fmt(g*100,1)+'% por quincena)';
+    lastText='🛒 Mi compra\n'+(lines.length?lines.join('\n')+'\n':'')+'\nTasa BCV: '+fmt(r,2)+' Bs/$\n'+adjTxt+'Total: '+usd(T)+' ≈ '+bs(TB)+'\n\nCon Cashea ('+fmt(P,0)+'% inicial):\nInicial hoy: '+usd(ini)+' ≈ '+bs(ini*r)+schedTxt+'\nTotal estimado: '+bs(totC)+' (tasa +'+fmt(g*100,1)+'% por quincena)';
     mixRender();
   }
 
@@ -466,16 +503,22 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     var q=e.target.closest('[data-q]');
     if(q){var i=+q.dataset.i;items[i].q=Math.max(1,(parseInt(items[i].q)||1)+ +q.dataset.q);q.parentNode.querySelector('span').textContent=items[i].q;calc();return}
     var d=e.target.closest('[data-del]');
-    if(d){items.splice(+d.dataset.del,1);if(!items.length)items.push(blank());render();calc()}
+    if(d){
+      var rm=items.splice(+d.dataset.del,1)[0];
+      if(rm&&rm.lid){var SL=getShop();SL.forEach(function(z){if(z.id===rm.lid)z.d=false});saveShop(SL);shopRender()}
+      if(!items.length)items.push(blank());render();calc();
+    }
   });
   $('add').onclick=function(){
     items.push({n:'',p:'',q:1,c:items[items.length-1].c,k:items[items.length-1].k||'otros'});render();calc();
     var els=$('items').querySelectorAll('.pr'),l=els[els.length-1];l.focus();l.scrollIntoView({block:'center',behavior:'smooth'});
   };
   $('clear').onclick=function(){
-    var prev=JSON.parse(JSON.stringify(items)),had=prev.some(function(it){return it.n||num(it.p)});
-    items=[blank()];render();calc();
-    if(had)toast('Lista limpiada',function(){items=prev;render();calc()});
+    var prev=JSON.parse(JSON.stringify(items)),prevShop=getShop(),had=prev.some(function(it){return it.n||num(it.p)});
+    items=[blank()];
+    saveShop(prevShop.map(function(z){return {id:z.id,n:z.n,q:z.q,d:false}}));shopRender();
+    render();calc();
+    if(had)toast('Lista limpiada',function(){items=prev;saveShop(prevShop);shopRender();render();calc()});
   };
   /* ===== Tasa BCV automática ===== */
   var REF={v:926.3592,d:'2026-11-27'};
@@ -621,11 +664,12 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(!svOk('cc_hist',JSON.stringify(H))){hmsg('No se pudo guardar: el almacenamiento está lleno.');return}
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     freqUpdate(rec);freqRender();
-    var prevItems=JSON.parse(JSON.stringify(items));
+    var prevItems=JSON.parse(JSON.stringify(items)),prevShop=getShop();
+    saveShop(prevShop.filter(function(z){return !z.d}));shopRender();
     items=[blank()];render();calc();$('hPlace').value='';
     toast('✓ Compra guardada: '+usd(rec.u)+(rec.cu?' · '+rec.cu.length+' cuotas':''),function(){
       svOk('cc_hist',JSON.stringify(getHist().filter(function(z){return z.id!==rec.id})));
-      items=prevItems;render();calc();histRender();pendRender();showTab('comprar');
+      items=prevItems;saveShop(prevShop);shopRender();render();calc();histRender();pendRender();showTab('comprar');
     });
     setFirst();histRender();pendRender();showTab('historial');
   };
@@ -775,7 +819,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('mixBase').onchange=mixRender;
 
   /* ===== Respaldo y restauración ===== */
-  var BK_KEYS=['cc_hist','cc_lists','cc_catmap','cc_freq','cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf'];
+  var BK_KEYS=['cc_hist','cc_lists','cc_catmap','cc_freq','cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop'];
   function bkInfo(){
     var t=parseInt(ld('cc_lastbk'))||0,n=getHist().length,el=$('bkInfo'),old=t&&Date.now()-t>14*864e5;
     el.className=(n&&(!t||old))?'warn':'mu';
@@ -810,7 +854,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       for(var n2 in fi){if(!fc[n2]||(fi[n2].ts||0)>(fc[n2].ts||0))fc[n2]=fi[n2]}
       svOk('cc_freq',JSON.stringify(fc));
     }
-    ['cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf'].forEach(function(k){if(typeof d[k]==='string')svOk(k,d[k])});
+    ['cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop'].forEach(function(k){if(typeof d[k]==='string')svOk(k,d[k])});
   }
   $('bkIn').onclick=function(){$('bkFile').click()};
   $('bkFile').onchange=function(){
@@ -835,7 +879,10 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'comprar',t:'👋 Bienvenida',d:'Esta guía te muestra cada parte de la app en un par de minutos. Puedes minimizarla o desactivarla cuando quieras, y volver a abrirla con el botón ? de arriba.'},
     {tab:'comprar',el:function(){return $('nav')},t:'Cinco botones para moverte',d:'Comprar, Pagar, Cuotas, Historial y Más. Mientras compras solo necesitas Comprar y Pagar: lo demás está en su pestaña para que no estorbe.'},
     {tab:'comprar',el:function(){return document.querySelector('#t-comprar .card')},t:'💱 Tasa BCV y presupuesto',d:'La tasa se actualiza sola con la oficial. Si escribes otra, la app usa la tuya (modo manual) y puedes volver al automático con un toque. Con un presupuesto verás una barra que te avisa si te pasas.'},
+    {tab:'comprar',el:function(){return $('shopCard')},t:'📝 Lista de compras',d:'Arma tu lista en casa, sin precios. En el súper marca ✓ cada producto al ponerlo en el carrito: pasa solo a Productos para que le pongas el precio. Puedes enviar la lista por WhatsApp.'},
+    {tab:'comprar',el:function(){return $('convCard')},t:'🔁 Convertidor rápido',d:'Escribe un monto en bolívares o dólares y ve al instante cuánto es en la otra moneda, sin agregarlo a la lista.'},
     {tab:'comprar',el:function(){return $('add').closest('.card')},t:'🛒 Productos',d:'Agrega cada producto con su precio, la moneda (Bs o $), la cantidad y su categoría. Debajo ves cuánto es en la otra moneda. Los que ya compraste aparecen como botones rápidos y sugerencias.'},
+    {tab:'comprar',el:function(){return $('adjD')},t:'🏷️ Descuento e IVA',d:'Si la tienda te hace un descuento o los precios no incluyen IVA, ponlo aquí y todos los totales se ajustan solos.'},
     {tab:'comprar',el:function(){return $('bar')},fixed:1,t:'💵 Tu total siempre a la vista',d:'Esta barra te dice cuánto pagas normal y cuánto pagas hoy si usas Cashea, mientras sigues agregando productos.'},
     {tab:'comprar',el:function(){return $('goPay')},t:'Cuando termines',d:'Toca “Ver cómo pagar” para pasar a la pestaña Pagar.'},
     {tab:'pagar',el:function(){return document.querySelector('#t-pagar .card')},t:'🟡 Tu nivel de Cashea',d:'Elige tu nivel, el % de inicial y las cuotas. Si pones tu cupo, te avisa cuando te pasas. El alza de la tasa sirve para estimar cuánto pagarás en Bs en cada cuota.'},
@@ -996,6 +1043,88 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     },'image/png');
   };
 
+  /* ===== Descuento e IVA ===== */
+  $('disc').oninput=function(){sv('cc_disc',this.value);calc()};
+  $('iva').oninput=function(){sv('cc_iva',this.value);calc()};
+
+  /* ===== Convertidor rápido ===== */
+  function convRender(){
+    var r=num(rate.value),a=num($('cvAmt').value),o=$('cvOut');
+    if(!a){o.textContent='';return}
+    if(!r){o.textContent='Escribe la tasa BCV primero.';return}
+    o.innerHTML=$('cvCur').value==='VES'?'<b>'+bs(a)+'</b> = <b>'+usd(a/r)+'</b>':'<b>'+usd(a)+'</b> = <b>'+bs(a*r)+'</b>';
+  }
+  $('cvAmt').oninput=convRender;
+  $('cvCur').onchange=convRender;
+
+  /* ===== Lista de compras con casillas ===== */
+  function getShop(){try{var a=JSON.parse(ld('cc_shop'));return Array.isArray(a)?a:[]}catch(e){return []}}
+  function saveShop(L){sv('cc_shop',JSON.stringify(L))}
+  function parseShop(txt){
+    var base=Date.now()*1000,i=0,out=[];
+    txt.split(/[,\n;]+/).forEach(function(t){
+      t=t.trim();if(!t)return;
+      var q=1,m=t.match(/^(\d+)\s*[x×]\s*(.+)$/i)||t.match(/^(.+?)\s*[x×]\s*(\d+)$/i);
+      if(m){if(/^\d+$/.test(m[1])){q=+m[1];t=m[2]}else{t=m[1];q=+m[2]}}
+      out.push({id:base+(i++),n:t.slice(0,60),q:Math.max(1,Math.min(q,99)),d:false});
+    });
+    return out;
+  }
+  function shopRender(){
+    var L=getShop(),pend=L.filter(function(x){return !x.d}).length;
+    $('shopSum').textContent='📝 Lista de compras'+(L.length?' · '+pend+' pendiente'+(pend===1?'':'s'):'');
+    $('shopList').innerHTML=L.length?L.map(function(x){
+      return '<div class="hrow"><input type="checkbox" data-sc="'+x.id+'"'+(x.d?' checked':'')+' style="width:26px;min-height:26px;flex:none" aria-label="En el carrito">'+
+        '<div style="flex:1;min-width:0;'+(x.d?'text-decoration:line-through;color:var(--mu)':'')+'">'+esc(x.n)+(x.q>1?' <span class="mu">×'+x.q+'</span>':'')+'</div>'+
+        '<button data-sx="'+x.id+'" aria-label="Quitar de la lista" style="color:var(--rd)">✕</button></div>';
+    }).join(''):'<div class="mu">Aún no hay productos en la lista.</div>';
+  }
+  function shopAddNow(){
+    var inp=$('shopIn'),add=parseShop(inp.value);
+    if(!add.length)return;
+    saveShop(getShop().concat(add));inp.value='';shopRender();
+  }
+  function shopToItem(x){
+    var key=x.n.toLowerCase(),f=getFreq()[key],cm=cmap()[key],last=items[items.length-1];
+    var cur=f?(f.c||'VES'):((last&&last.c)||'VES');
+    var it={n:x.n,p:f?freqPrice(f,cur):'',q:x.q,c:cur,k:(f&&f.k)||cm||'otros',lid:x.id};
+    if(last&&!last.n&&!num(last.p)&&!last.lid)items[items.length-1]=it;else items.push(it);
+    render();calc();
+    toast('✓ “'+x.n+'” va al carrito'+(it.p?'':' · ponle el precio en Productos'));
+  }
+  $('shopAdd').onclick=shopAddNow;
+  $('shopIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();shopAddNow()}});
+  $('shopList').addEventListener('change',function(e){
+    var cb=e.target.closest('[data-sc]');if(!cb)return;
+    var id=+cb.dataset.sc,L=getShop(),x=L.filter(function(z){return z.id===id})[0];if(!x)return;
+    x.d=cb.checked;saveShop(L);
+    if(x.d)shopToItem(x);
+    else{
+      var ix=-1;items.forEach(function(it,j){if(it.lid===id)ix=j});
+      if(ix>=0){items.splice(ix,1);if(!items.length)items.push(blank());render();calc()}
+    }
+    shopRender();
+  });
+  $('shopList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-sx]');if(!b)return;
+    var id=+b.dataset.sx,before=getShop();
+    saveShop(before.filter(function(z){return z.id!==id}));shopRender();
+    toast('Quitado de la lista',function(){saveShop(before);shopRender()});
+  });
+  $('shopClr').onclick=function(){
+    var before=getShop();
+    if(!before.some(function(z){return z.d})){toast('No hay productos marcados');return}
+    saveShop(before.filter(function(z){return !z.d}));shopRender();
+    toast('Marcados quitados de la lista',function(){saveShop(before);shopRender()});
+  };
+  $('shopSend').onclick=function(){
+    var pend=getShop().filter(function(z){return !z.d});
+    if(!pend.length){toast('No hay productos pendientes');return}
+    var text='📝 Lista de compras\n'+pend.map(function(z){return '☐ '+z.n+(z.q>1?' ×'+z.q:'')}).join('\n');
+    if(navigator.share){navigator.share({title:'Lista de compras',text:text}).catch(function(){})}
+    else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+  };
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1056,7 +1185,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   fillLists();
 
   $('mixIgtf').value=ld('cc_igtf')||'';
-  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();
+  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();
 })();
 </script>
 <script>
@@ -1108,8 +1237,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='2.3';
+  var APP_VERSION='2.4';
   var CHANGELOG=[
+    ['2.4','Lista de compras con casillas, convertidor rápido de Bs y $, y descuento con IVA que ajusta todos los totales.'],
     ['2.3','Semáforo de conveniencia de Cashea, tabla detallada de pagos, aviso de cupo insuficiente con ajuste automático, botón Deshacer, botones rápidos de monto, aviso inteligente sin conexión, modo claro/oscuro a elección y compartir como imagen.'],
     ['2.2','Guía interactiva paso a paso: se puede minimizar, desactivar y volver a abrir cuando quieras.'],
     ['2.1','Respaldo con opción de restaurar, productos frecuentes (sugerencias y botones rápidos) y pago mixto con vuelto.'],
