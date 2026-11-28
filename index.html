@@ -277,6 +277,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </section>
 
 <section class="tab" id="t-historial" hidden>
+<div class="card" id="cbCard"><strong>🎯 Presupuesto del mes por categoría</strong><div id="cbBody"></div></div>
+
 <div class="card" id="hist"><strong>📈 Historial de compras</strong><div id="histBody"></div></div>
 </section>
 
@@ -453,6 +455,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       if(over.length){lv=2;why.push('Tienes '+over.length+' cuota'+(over.length>1?'s vencidas':' vencida')+': ponte al día antes de financiar más.')}
       if(cp>0&&rest<=cp&&rest>cp*0.7){lv=Math.max(lv,1);why.push('Usarías el '+fmt(rest/cp*100,0)+'% de tu cupo.')}
       if(Bd>0&&T>Bd){lv=Math.max(lv,1);why.push('La compra supera tu presupuesto por '+usd(T-Bd)+'.')}
+      var cbl=getCB(),msp=monthCats();
+      CATS.forEach(function(c){
+        var lim=cbl[c[0]],add=ct[c[0]]||0;if(!lim||!add)return;
+        var aft=(msp[c[0]]||0)+add;
+        if(aft>lim){lv=Math.max(lv,1);why.push('Con esta compra pasas el presupuesto de '+c[1]+' por '+usd(aft-lim)+'.')}
+        else if(aft>=lim*0.8)info.push('Llegarías al '+fmt(aft/lim*100,0)+'% del presupuesto de '+c[1]+'.');
+      });
       var soon=pl.filter(function(z){var d=dayDiff(z.c.d);return d>=0&&d<=15}).reduce(function(acc,z){return acc+z.c.u},0);
       if(soon>0&&rest>0)info.push('Ya tienes '+usd(soon)+' en cuotas que vencen en los próximos 15 días.');
       if(!why.length)why.push((cp>0||Bd>0)?'Estás dentro de tu cupo'+(Bd>0?' y de tu presupuesto':'')+'.':'Sin alertas con los datos que tienes. Agrega tu cupo y tu presupuesto para una evaluación más precisa.');
@@ -624,7 +633,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
         var pu=0;H.forEach(function(x){if(x.ts>=R[2]&&x.ts<R[3])pu+=x.u});
         if(pu>0){var dp=(tu-pu)/pu*100;o+='<div class="mu" style="margin-top:4px">'+(dp>=0?'▲ ':'▼ ')+fmt(Math.abs(dp),0)+'% frente a '+(hm==='w'?'la semana pasada':'el mes pasado')+' ('+usd(pu)+')</div>'}
       }
-      o+='<div style="margin-top:6px">'+catBars(ct,tu)+'</div><div style="margin-top:14px"><strong>Compras</strong></div>';
+      o+=chartHtml(H)+'<div style="margin-top:6px">'+catBars(ct,tu)+'</div><div style="margin-top:14px"><strong>Compras</strong></div>';
       cur.slice(0,20).forEach(function(x){
         var d=new Date(x.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'});
         o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+d+(x.st?' · '+esc(x.st):'')+'</b><div class="mu">'+x.it.length+' prod. · '+(x.m==='c'?'Cashea '+fmt(x.p,0)+'%':'Normal')+(x.cu?' · '+x.cu.filter(function(c){return c.paid}).length+'/'+x.cu.length+' pagadas':'')+'</div></div>'+
@@ -636,6 +645,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     o+='<button id="hCsv" style="width:100%;margin-top:12px"'+(H.length?'':' disabled')+'>⬇️ Exportar todo a CSV (respaldo)</button>'+
        '<div class="mu" style="margin-top:6px">El historial se guarda solo en este teléfono y funciona sin internet. Si borras los datos del navegador, se pierde: exporta un respaldo de vez en cuando.</div>';
     $('histBody').innerHTML=o;
+    cbRender();
   }
   function exportCsv(){
     var H=getHist(),q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
@@ -819,7 +829,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('mixBase').onchange=mixRender;
 
   /* ===== Respaldo y restauración ===== */
-  var BK_KEYS=['cc_hist','cc_lists','cc_catmap','cc_freq','cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop'];
+  var BK_KEYS=['cc_hist','cc_lists','cc_catmap','cc_freq','cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop','cc_cbud'];
   function bkInfo(){
     var t=parseInt(ld('cc_lastbk'))||0,n=getHist().length,el=$('bkInfo'),old=t&&Date.now()-t>14*864e5;
     el.className=(n&&(!t||old))?'warn':'mu';
@@ -854,7 +864,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       for(var n2 in fi){if(!fc[n2]||(fi[n2].ts||0)>(fc[n2].ts||0))fc[n2]=fi[n2]}
       svOk('cc_freq',JSON.stringify(fc));
     }
-    ['cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop'].forEach(function(k){if(typeof d[k]==='string')svOk(k,d[k])});
+    ['cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop','cc_cbud'].forEach(function(k){if(typeof d[k]==='string')svOk(k,d[k])});
   }
   $('bkIn').onclick=function(){$('bkFile').click()};
   $('bkFile').onchange=function(){
@@ -891,7 +901,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar y cómo pagaste. Si fue con Cashea, la app registra tus cuotas. Después limpia la lista para la próxima.'},
     {tab:'pagar',el:function(){return $('copy').parentNode},t:'📤 Compartir el resumen',d:'Copia el resumen de la compra o mándalo por WhatsApp con un toque.'},
     {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Toca ✓ cuando pagues una, y usa el botón del calendario para recibir recordatorios en tu teléfono.'},
-    {tab:'historial',el:function(){return $('hist')},t:'📈 Historial',d:'Mira cuánto gastaste en la semana, el mes o en total, y en qué categorías. Con ↺ repites una compra, y con el CSV te llevas tus datos.'},
+    {tab:'historial',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
+    {tab:'historial',el:function(){return $('hist')},t:'📈 Historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, y con el CSV te llevas tus datos.'},
     {tab:'mas',el:function(){return document.querySelector('#t-mas .card')},t:'📁 Listas guardadas',d:'Guarda tu mercado de siempre con un nombre y cárgalo cuando lo necesites.'},
     {tab:'mas',el:function(){return $('bkOut').closest('.card')},t:'💾 Respaldo',d:'Tus datos viven en este teléfono. Descarga un respaldo de vez en cuando y restáuralo si cambias de teléfono o borras los datos.'},
     {tab:'comprar',t:'🎉 Listo',d:'Ya conoces la app. Si algo se te olvida, toca el botón ? de arriba o abre Más → Guía de la app.'}
@@ -1125,6 +1136,92 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
   };
 
+  /* ===== Gráficos y presupuesto por categoría ===== */
+  function sumRange(H,a,b){var t=0;H.forEach(function(x){if(x.ts>=a&&x.ts<b)t+=x.u});return t}
+  function chartData(H){
+    var n=new Date(),out=[],i;
+    if(hm==='w'){
+      var d=(n.getDay()+6)%7,names=['L','M','M','J','V','S','D'];
+      for(i=0;i<7;i++){
+        var a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-d+i),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);
+        out.push({l:names[i],v:sumRange(H,a,b),cur:i===d});
+      }
+    }else if(hm==='m'){
+      var y=n.getFullYear(),mo=n.getMonth(),dim=new Date(y,mo+1,0).getDate(),wk=Math.ceil(dim/7);
+      for(i=0;i<wk;i++){
+        var a2=new Date(y,mo,1+i*7),b2=new Date(y,mo,Math.min(dim,(i+1)*7)+1);
+        out.push({l:'S'+(i+1),v:sumRange(H,a2,b2),cur:n>=a2&&n<b2});
+      }
+    }else{
+      for(i=5;i>=0;i--){
+        var a3=new Date(n.getFullYear(),n.getMonth()-i,1),b3=new Date(n.getFullYear(),n.getMonth()-i+1,1);
+        out.push({l:a3.toLocaleDateString('es-VE',{month:'short'}).replace('.',''),v:sumRange(H,a3,b3),cur:i===0});
+      }
+    }
+    return out;
+  }
+  function barChart(data){
+    var W=320,HH=156,top=20,bot=24,padX=6,gap=8,n=data.length,mx=0.01;
+    data.forEach(function(d){if(d.v>mx)mx=d.v});
+    var bw=(W-padX*2-gap*(n-1))/n,ch=HH-top-bot;
+    var o='<svg viewBox="0 0 '+W+' '+HH+'" width="100%" role="img" aria-label="Gráfico de gastos en dólares" style="display:block">';
+    o+='<line x1="'+padX+'" y1="'+(HH-bot)+'" x2="'+(W-padX)+'" y2="'+(HH-bot)+'" style="stroke:var(--bd)"/>';
+    data.forEach(function(d,i){
+      var x=padX+i*(bw+gap),h=d.v>0?Math.max(3,d.v/mx*ch):0,y=HH-bot-h;
+      if(h){
+        o+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="5" style="fill:var(--ac);opacity:'+(d.cur?1:.5)+'"/>';
+        o+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--tx)">'+(d.v>=100?Math.round(d.v):fmt(d.v,d.v<10?1:0))+'</text>';
+      }
+      o+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(HH-8)+'" text-anchor="middle" font-size="11" style="fill:var(--mu);font-weight:'+(d.cur?700:400)+'">'+esc(d.l)+'</text>';
+    });
+    return o+'</svg>';
+  }
+  function chartHtml(H){
+    var t=hm==='w'?'Gasto por día · esta semana':hm==='m'?'Gasto por semana · este mes':'Gasto por mes · últimos 6 meses';
+    return '<div style="margin-top:14px"><div class="mu" style="margin-bottom:4px">'+t+' (en $)</div>'+barChart(chartData(H))+'</div>';
+  }
+  var cbEdit=false;
+  function getCB(){try{var o=JSON.parse(ld('cc_cbud'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+  function monthCats(){
+    var n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),1),b=new Date(n.getFullYear(),n.getMonth()+1,1),o={};
+    getHist().forEach(function(x){if(x.ts>=a&&x.ts<b){for(var k in x.ct)o[k]=(o[k]||0)+x.ct[k]}});
+    return o;
+  }
+  function cbRender(){
+    var box=$('cbBody');if(!box)return;
+    var L=getCB(),sp=monthCats(),mes=new Date().toLocaleDateString('es-VE',{month:'long',year:'numeric'});
+    var o='<div class="mu" style="margin:2px 0 4px">'+esc(mes)+'</div>';
+    if(cbEdit){
+      o+='<div class="mu" style="margin:4px 0 8px">Pon un límite mensual en $ por categoría. Déjalo vacío si no quieres límite.</div>';
+      CATS.forEach(function(c){
+        o+='<div class="hrow"><span style="flex:1">'+c[1]+'</span><input data-cb="'+c[0]+'" inputmode="decimal" autocomplete="off" placeholder="Sin límite" value="'+(L[c[0]]?String(L[c[0]]).replace('.',','):'')+'" style="width:120px"></div>';
+      });
+      o+='<div class="row c2" style="margin-top:12px"><button class="p" id="cbSave">Guardar</button><button id="cbCancel">Cancelar</button></div>';
+    }else{
+      var has=false;
+      CATS.forEach(function(c){
+        var lim=L[c[0]];if(!lim)return;has=true;
+        var v=sp[c[0]]||0,pc=v/lim*100,col=pc>=100?'var(--rd)':pc>=80?'#e0a100':'var(--ac)';
+        o+='<div style="margin-top:10px"><div class="line" style="border:0;padding:0"><span>'+c[1]+'</span><b>'+usd(v)+' / '+usd(lim)+'</b></div>'+
+          '<div class="bar" style="margin:4px 0 0"><i style="width:'+Math.min(pc,100)+'%;background:'+col+'"></i></div>'+
+          '<div class="mu" style="font-size:.75rem;margin-top:2px">'+(pc>=100?'<span class="bad">Te pasaste por '+usd(v-lim)+'</span>':'Te quedan '+usd(lim-v)+' · '+fmt(pc,0)+'% usado')+'</div></div>';
+      });
+      if(!has)o+='<div class="mu" style="margin-top:6px">Aún no tienes límites. Ponlos para ver cuánto llevas gastado este mes en cada categoría y recibir avisos al comprar.</div>';
+      o+='<button id="cbEdit" style="width:100%;margin-top:12px">✏️ '+(has?'Editar límites':'Poner límites')+'</button>';
+    }
+    box.innerHTML=o;
+  }
+  $('cbCard').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='cbEdit'){cbEdit=true;cbRender()}
+    else if(b.id==='cbCancel'){cbEdit=false;cbRender()}
+    else if(b.id==='cbSave'){
+      var L={};
+      Array.prototype.forEach.call($('cbBody').querySelectorAll('[data-cb]'),function(i){var v=num(i.value);if(v>0)L[i.dataset.cb]=v});
+      svOk('cc_cbud',JSON.stringify(L));cbEdit=false;cbRender();calc();toast('✓ Límites guardados');
+    }
+  });
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1144,7 +1241,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       var on=b.dataset.tab===t;b.classList.toggle('on',on);
       if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     });
-    if(t==='historial')histRender();
+    if(t==='historial'){histRender();cbRender()}
     if(t==='cuotas')pendRender();
     window.scrollTo(0,0);
   }
@@ -1237,8 +1334,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='2.4';
+  var APP_VERSION='2.5';
   var CHANGELOG=[
+    ['2.5','Gráficos de gasto en el historial y presupuesto mensual por categoría, con avisos al comprar.'],
     ['2.4','Lista de compras con casillas, convertidor rápido de Bs y $, y descuento con IVA que ajusta todos los totales.'],
     ['2.3','Semáforo de conveniencia de Cashea, tabla detallada de pagos, aviso de cupo insuficiente con ajuste automático, botón Deshacer, botones rápidos de monto, aviso inteligente sin conexión, modo claro/oscuro a elección y compartir como imagen.'],
     ['2.2','Guía interactiva paso a paso: se puede minimizar, desactivar y volver a abrir cuando quieras.'],
