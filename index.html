@@ -95,6 +95,8 @@ button:disabled{opacity:.45;cursor:default}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
+.cu-btns{display:flex;gap:6px;margin-top:8px}
+.cu-btns button{flex:1;min-height:40px;padding:0 4px;font-size:.82rem}
 html[data-fs="l"]{font-size:112.5%}
 html[data-fs="xl"]{font-size:125%}
 #lock{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#0a7d4b,#04452a)}
@@ -263,6 +265,19 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   </div>
 </details>
 
+<div class="card" id="qaCard">
+  <strong>➕ ¿Se te olvidó algo?</strong>
+  <div class="mu" style="margin:2px 0 10px">Agrégalo aquí y el total se actualiza al instante. Tu lista completa sigue en Comprar.</div>
+  <input id="qaName" list="dl" placeholder="Producto (opcional)" autocomplete="off">
+  <div class="r2">
+    <input id="qaPrice" class="pr" inputmode="decimal" placeholder="Precio" autocomplete="off">
+    <select id="qaCur" style="width:66px;flex:none;padding:0 6px" aria-label="Moneda"><option value="VES">Bs</option><option value="USD">$</option></select>
+    <input id="qaQty" inputmode="numeric" value="1" aria-label="Cantidad" style="width:64px;flex:none;text-align:center">
+  </div>
+  <div class="r3"><select id="qaCat" class="cat" aria-label="Categoría"></select><button class="p" id="qaAdd" style="flex:1">Agregar</button></div>
+  <button class="lnk" id="qaBack" style="margin-top:6px">Ver la lista completa en Comprar →</button>
+</div>
+
 <div class="card" id="saveCard">
   <strong>💾 Guardar en el historial</strong>
   <div class="row c2" style="margin-top:8px">
@@ -280,6 +295,20 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </section>
 
 <section class="tab" id="t-cuotas" hidden>
+<div class="card" id="abCard" hidden>
+  <strong>💵 Registrar un abono</strong>
+  <div class="mu" style="margin:2px 0 10px">Elige la compra y cuánto abonas. Se aplica a sus cuotas en orden, empezando por la más próxima. Puedes abonar las veces que quieras.</div>
+  <label for="abSel">Compra</label>
+  <select id="abSel"></select>
+  <div class="row c2" style="margin-top:8px">
+    <div><label for="abAmt">Monto</label><input id="abAmt" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <div><label for="abCur">Moneda</label><select id="abCur"><option value="USD">$ dólares</option><option value="VES">Bs bolívares</option></select></div>
+  </div>
+  <div class="chips" style="margin-top:8px"><button class="chip" id="abFull">Lo que resta</button><button class="chip" data-abq="5">+$5</button><button class="chip" data-abq="10">+$10</button><button class="chip" data-abq="20">+$20</button><button class="chip" data-abq="50">+$50</button></div>
+  <div id="abPreview" class="mu" style="margin-top:10px;line-height:1.45"></div>
+  <button class="p" id="abGo" style="width:100%;margin-top:10px">Registrar abono</button>
+</div>
+
 <div class="card" id="pendCard"></div>
 </section>
 
@@ -500,7 +529,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
         if(aft>lim){lv=Math.max(lv,1);why.push('Con esta compra pasas el presupuesto de '+c[1]+' por '+usd(aft-lim)+'.')}
         else if(aft>=lim*0.8)info.push('Llegarías al '+fmt(aft/lim*100,0)+'% del presupuesto de '+c[1]+'.');
       });
-      var soon=pl.filter(function(z){var d=dayDiff(z.c.d);return d>=0&&d<=15}).reduce(function(acc,z){return acc+z.c.u},0);
+      var soon=pl.filter(function(z){var d=dayDiff(z.c.d);return d>=0&&d<=15}).reduce(function(acc,z){return acc+cuRem(z.c)},0);
       if(soon>0&&rest>0)info.push('Ya tienes '+usd(soon)+' en cuotas que vencen en los próximos 15 días.');
       if(!why.length)why.push((cp>0||Bd>0)?'Estás dentro de tu cupo'+(Bd>0?' y de tu presupuesto':'')+'.':'Sin alertas con los datos que tienes. Agrega tu cupo y tu presupuesto para una evaluación más precisa.');
       var li=function(t){return '<li>'+t+'</li>'};
@@ -586,7 +615,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     }
     return f(j,0);
   }
-  function setRate(v){rate.value=rv(v);calc();pendRender()}
+  function setRate(v){rate.value=rv(v);calc();pendRender(true)}
   function setInfo(m){
     var a=getAuto(),h;
     if(m==='loading'&&!man)h='⏳ Consultando la tasa oficial del BCV…';
@@ -623,7 +652,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     setInterval(function(){if(!man&&document.visibilityState==='visible')fetchAuto()},30*60*1000);
     document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-lastTry>10*60*1000)fetchAuto()});
   }
-  rate.oninput=function(){man=true;sv('cc_man','1');sv('cc_rate',rate.value);setInfo();calc();pendRender()};
+  rate.oninput=function(){man=true;sv('cc_man','1');sv('cc_rate',rate.value);setInfo();calc();pendRender(true)};
   $('rRefresh').onclick=function(){fetchAuto()};
   $('rAuto').onclick=function(){
     man=false;sv('cc_man','0');var a=getAuto();
@@ -676,7 +705,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
         var d=new Date(x.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'});
         o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+d+(x.st?' · '+esc(x.st):'')+'</b><div class="mu">'+x.it.length+' prod. · '+(x.m==='c'?'Cashea '+fmt(x.p,0)+'%':'Normal')+(x.cu?' · '+x.cu.filter(function(c){return c.paid}).length+'/'+x.cu.length+' pagadas':'')+'</div></div>'+
           '<div style="text-align:right"><b>'+usd(x.u)+'</b><div class="mu">'+bs(x.b)+'</div></div>'+
-          '<button data-rep="'+x.id+'" aria-label="Repetir compra">↺</button><button data-hdel="'+x.id+'" aria-label="Eliminar compra">'+(hArm===x.id?'¿Seguro?':'🗑')+'</button></div>';
+          (((x.cu&&x.cu.some(function(c){return c.paid||(c.ab&&c.ab.length)}))||(x.pg&&x.pg.length))?'':'<button data-hedit="'+x.id+'" aria-label="Reabrir y corregir esta compra">✏️</button>')+'<button data-rep="'+x.id+'" aria-label="Repetir compra">↺</button><button data-hdel="'+x.id+'" aria-label="Eliminar compra">'+(hArm===x.id?'¿Seguro?':'🗑')+'</button></div>';
       });
       if(cur.length>20)o+='<div class="mu" style="margin-top:6px">Mostrando las 20 más recientes.</div>';
     }
@@ -725,6 +754,20 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.hm){hm=b.dataset.hm;hArm=0;histRender();return}
     if(b.id==='hCsv'){exportCsv();return}
+    if(b.dataset.hedit){
+      var hid=+b.dataset.hedit,H5=getHist(),r5=H5.filter(function(z){return z.id===hid})[0];if(!r5)return;
+      if(items.some(function(it){return it.n||num(it.p)})){toast('Primero guarda o limpia la lista actual.');return}
+      var prevI=JSON.parse(JSON.stringify(items));
+      svOk('cc_hist',JSON.stringify(H5.filter(function(z){return z.id!==hid})));
+      items=JSON.parse(JSON.stringify(r5.it));if(!items.length)items=[blank()];
+      $('hPlace').value=r5.st||'';$('hPay').value=r5.m||'n';setFirst();
+      render();calc();histRender();pendRender();showTab('comprar');
+      toast('✏️ Compra reabierta: corrígela y vuelve a guardarla',function(){
+        var H6=getHist();H6.push(r5);svOk('cc_hist',JSON.stringify(H6));
+        items=prevI;render();calc();histRender();pendRender();showTab('historial');
+      });
+      return;
+    }
     if(b.dataset.rep){
       var x=getHist().filter(function(z){return z.id===+b.dataset.rep})[0];if(!x)return;
       items=JSON.parse(JSON.stringify(x.it));if(!items.length)items=[blank()];
@@ -754,25 +797,118 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function dayDiff(ts){var a=new Date();a.setHours(0,0,0,0);var b=new Date(ts);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
   function whenTxt(dd){return dd<0?'vencida hace '+(-dd)+(dd===-1?' día':' días'):dd===0?'vence hoy':dd===1?'vence mañana':'en '+dd+' días'}
   function setBadge(n){try{if(navigator.setAppBadge){if(n>0)navigator.setAppBadge(n);else if(navigator.clearAppBadge)navigator.clearAppBadge()}}catch(e){}}
-  function pendRender(){
+  var pedit=null;
+  /*PURE-START*/
+  function cuRem(c){var t=0;(c.ab||[]).forEach(function(z){t+=z.u});return Math.max(0,c.u-t)}
+  function abOrder(x){return (x.cu||[]).filter(function(c){return !c.paid}).sort(function(a,b){return a.d-b.d||a.k-b.k})}
+  function abResta(x){var t=0;abOrder(x).forEach(function(c){t+=cuRem(c)});return t}
+  function abPlan(x,uv){
+    var left=uv,out=[];
+    abOrder(x).forEach(function(c){
+      if(left<=0.0001)return;
+      var rem=cuRem(c),take=Math.min(rem,left);
+      if(take>0.0001){out.push({k:c.k,take:take,full:take>=rem-0.005});left-=take}
+    });
+    return {parts:out,used:uv-Math.max(left,0),left:Math.max(left,0)};
+  }
+  function abApply(x,uv,cur,amt,r,g,ts){
+    var plan=abPlan(x,uv),mUsed=uv>0?amt*plan.used/uv:0;
+    plan.parts.forEach(function(p){
+      x.cu.forEach(function(c){
+        if(c.k===p.k){
+          c.ab=(c.ab||[]).concat([{ts:ts,u:p.take,m:amt*p.take/uv,c:cur,r:r||0,g:g}]);
+          if(cuRem(c)<0.005)c.paid=true;
+        }
+      });
+    });
+    x.pg=(x.pg||[]).concat([{g:g,ts:ts,u:plan.used,m:mUsed,c:cur,r:r||0}]);
+    return plan;
+  }
+  function abRevert(x,g){
+    (x.cu||[]).forEach(function(c){
+      if(!c.ab||!c.ab.some(function(q){return q.g===g}))return;
+      c.ab=c.ab.filter(function(q){return q.g!==g});
+      if(c.paid&&cuRem(c)>0.005)c.paid=false;
+    });
+    x.pg=(x.pg||[]).filter(function(q){return q.g!==g});
+  }
+  /*PURE-END*/
+  function cuEdit(id,fn){
+    var H=getHist(),snap=null;
+    H.forEach(function(x){if(x.id===id&&x.cu){snap=JSON.stringify({cu:x.cu,pg:x.pg||[]});fn(x)}});
+    svOk('cc_hist',JSON.stringify(H));return snap;
+  }
+  function cuSet(id,json){var o=JSON.parse(json),H=getHist();H.forEach(function(x){if(x.id===id){x.cu=o.cu;x.pg=o.pg}});svOk('cc_hist',JSON.stringify(H))}
+  function purLabel(x){return (x.st?x.st+' · ':'')+'compra del '+new Date(x.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'})}
+  function abSelected(){var id=+$('abSel').value;return getHist().filter(function(h){return h.id===id})[0]||null}
+  function abUsd(){var amt=num($('abAmt').value),cur=$('abCur').value,r=num(rate.value);return {amt:amt,cur:cur,r:r,uv:cur==='USD'?amt:(r?amt/r:0)}}
+  function abPreview(){
+    var el=$('abPreview'),x=abSelected();if(!x){el.textContent='';return}
+    var a=abUsd(),resta=abResta(x);
+    if(!(a.amt>0)){el.innerHTML='Resta de esta compra: <b>'+usd(resta)+'</b>';return}
+    if(!a.uv){el.textContent='Escribe la tasa BCV para abonar en Bs.';return}
+    var pl=abPlan(x,a.uv),txt=pl.parts.map(function(p){return 'cuota '+p.k+(p.full?' completa':' parcial ('+usd(p.take)+')')}).join(' · ');
+    el.innerHTML='Equivale a <b>'+usd(a.uv)+'</b>. Cubre: <b>'+(txt||'nada')+'</b><br>Te quedarían <b>'+usd(Math.max(0,resta-pl.used))+'</b>'+(pl.left>0.005?' · <span class="warn">sobran '+usd(pl.left)+' (no se aplican)</span>':'');
+  }
+  function abFill(groups){
+    var sel=$('abSel'),cur=sel.value,h='';
+    groups.forEach(function(g){h+='<option value="'+g.x.id+'">'+esc(purLabel(g.x))+' · resta '+usd(abResta(g.x))+'</option>'});
+    sel.innerHTML=h;
+    if(cur&&groups.some(function(g){return String(g.x.id)===cur}))sel.value=cur;
+    $('abCard').hidden=!groups.length;
+    abPreview();
+  }
+  function pendRender(soft){
+    if(soft&&pedit)return;
     var L=pendList(),card=$('pendCard');
+    var G={},groups=[];
+    L.forEach(function(z){if(!G[z.x.id]){G[z.x.id]={x:z.x,list:[]};groups.push(G[z.x.id])}G[z.x.id].list.push(z)});
+    abFill(groups);
     if(!L.length&&!lastPaid){card.hidden=false;card.innerHTML='<strong>🟡 Cuotas de Cashea pendientes</strong><div class="mu" style="margin-top:8px">No tienes cuotas pendientes. Cuando guardes una compra pagada con Cashea, sus cuotas aparecerán aquí.</div>';setBadge(0);navBadge(0,0);return}
     card.hidden=false;
     var r=num(rate.value),tot=0,urgent=0;
-    L.forEach(function(z){tot+=z.c.u;if(dayDiff(z.c.d)<=2)urgent++});
+    L.forEach(function(z){tot+=cuRem(z.c);if(dayDiff(z.c.d)<=2)urgent++});
     setBadge(urgent);navBadge(L.length,urgent);
     var o='<strong>🟡 Cuotas de Cashea pendientes</strong>';
-    if(L.length)o+='<div class="big" style="margin-top:6px">'+usd(tot)+'</div><div class="mu">'+(r?'≈ '+bs(tot*r)+' a la tasa de hoy · ':'')+L.length+' cuota'+(L.length>1?'s':'')+'</div>';
+    if(L.length)o+='<div class="big" style="margin-top:6px">'+usd(tot)+'</div><div class="mu">'+(r?'≈ '+bs(tot*r)+' a la tasa de hoy · ':'')+L.length+' cuota'+(L.length>1?'s':'')+' en '+groups.length+' compra'+(groups.length>1?'s':'')+'</div>';
     else o+='<div class="mu" style="margin-top:6px">¡No tienes cuotas pendientes!</div>';
-    L.slice(0,8).forEach(function(z){
-      var dd=dayDiff(z.c.d),ds=new Date(z.c.d).toLocaleDateString('es-VE',{weekday:'short',day:'numeric',month:'short'});
-      o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+(z.x.st?esc(z.x.st)+' · ':'')+'cuota '+z.c.k+'/'+z.n+'</b><div class="'+(dd<0?'bad':dd<=2?'warn':'mu')+'" style="font-size:.85rem">'+ds+' · '+whenTxt(dd)+'</div></div>'+
-        '<div style="text-align:right"><b>'+usd(z.c.u)+'</b>'+(r?'<div class="mu">'+bs(z.c.u*r)+'</div>':'')+'</div>'+
-        '<button data-pay="'+z.x.id+':'+z.c.k+'" aria-label="Marcar como pagada">✓</button></div>';
+    groups.forEach(function(g){
+      var x=g.x,fin=0,resta=abResta(x);
+      x.cu.forEach(function(c){fin+=c.u});
+      var paid=Math.max(0,fin-resta),pc=fin>0?paid/fin*100:0,np=x.cu.filter(function(c){return c.paid}).length;
+      o+='<div style="border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:12px;background:var(--bg)">'+
+        '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>'+esc(purLabel(x))+'</b><div class="mu" style="font-size:.78rem">Financiado '+usd(fin)+' · '+np+'/'+x.cu.length+' cuotas pagadas</div></div>'+
+        '<div style="text-align:right"><b>Resta '+usd(resta)+'</b>'+(r?'<div class="mu">'+bs(resta*r)+'</div>':'')+'</div></div>'+
+        '<div class="bar" style="margin:8px 0 4px"><i style="width:'+pc.toFixed(1)+'%"></i></div><div class="mu" style="font-size:.78rem">Pagado '+usd(paid)+' ('+fmt(pc,0)+'%)</div>'+
+        '<button data-pab="'+x.id+'" style="width:100%;margin-top:8px;min-height:42px">💵 Abonar a esta compra</button>';
+      (x.pg||[]).slice().sort(function(a,b){return b.ts-a.ts}).forEach(function(q){
+        o+='<div class="mu" style="font-size:.78rem;display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>↳ Abono '+new Date(q.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'})+' · '+usd(q.u)+(q.c==='VES'?' ('+bs(q.m)+')':'')+'</span>'+
+          '<button data-pgdel="'+x.id+':'+q.g+'" aria-label="Quitar abono" style="min-height:28px;min-width:28px;padding:0 6px;color:var(--rd)">✕</button></div>';
+      });
+      g.list.forEach(function(z){
+        var c=z.c,key=x.id+':'+c.k,rem=cuRem(c),dd=dayDiff(c.d),ds=new Date(c.d).toLocaleDateString('es-VE',{weekday:'short',day:'numeric',month:'short'});
+        o+='<div style="border-top:1px dashed var(--bd);margin-top:10px;padding-top:8px"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b>Cuota '+c.k+'/'+z.n+'</b>'+
+          '<div class="'+(dd<0?'bad':dd<=2?'warn':'mu')+'" style="font-size:.85rem">'+ds+' · '+whenTxt(dd)+'</div>'+
+          (rem<c.u-0.005?'<div class="mu" style="font-size:.78rem">Cuota '+usd(c.u)+' · abonado '+usd(c.u-rem)+'</div>':'')+'</div>'+
+          '<div style="text-align:right"><b>'+usd(rem)+'</b>'+(r?'<div class="mu">'+bs(rem*r)+'</div>':'')+'</div>'+
+          '<button data-fe="'+key+'" aria-label="Cambiar fecha" style="min-height:40px;min-width:40px;padding:0">📅</button><button data-pay="'+key+'" aria-label="Marcar como pagada" style="min-height:40px;min-width:40px;padding:0">✓</button></div>';
+        (c.ab||[]).forEach(function(q,i){
+          if(q.g)return;
+          o+='<div class="mu" style="font-size:.78rem;display:flex;justify-content:space-between;align-items:center"><span>↳ Abono '+new Date(q.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'})+' · '+usd(q.u)+'</span><button data-abdel="'+key+':'+i+'" aria-label="Quitar abono" style="min-height:28px;min-width:28px;padding:0 6px;color:var(--rd)">✕</button></div>';
+        });
+        if(pedit&&pedit.id===x.id&&pedit.k===c.k){
+          var hasNext=x.cu.some(function(q){return q.k>c.k&&!q.paid});
+          o+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)"><label for="feDate">Fecha de esta cuota</label><input id="feDate" type="date" value="'+ymd(new Date(c.d))+'">'+
+            (hasNext?'<div class="mu" style="font-size:.78rem;margin-top:6px">Si Cashea movió las fechas, usa “Esta y las siguientes”: las demás cuotas se mueven los mismos días.</div><div class="row c2" style="margin-top:8px"><button class="p" data-feok="'+key+'" data-all="1">Esta y las siguientes</button><button data-feok="'+key+'" data-all="0">Solo esta</button></div>':
+              '<div style="margin-top:8px"><button class="p" data-feok="'+key+'" data-all="0" style="width:100%">Guardar fecha</button></div>')+
+            '<button data-edx="1" style="width:100%;margin-top:8px">Cancelar</button></div>';
+        }
+        o+='</div>';
+      });
+      o+='</div>';
     });
-    if(L.length>8)o+='<div class="mu" style="margin-top:6px">Y '+(L.length-8)+' cuotas más.</div>';
-    if(lastPaid)o+='<div class="mu" style="margin-top:8px">✓ Cuota marcada como pagada · <button data-undo="1" style="min-height:32px;padding:0 10px">Deshacer</button></div>';
-    if(L.length)o+='<button id="pIcs" style="width:100%;margin-top:10px">📅 Agregar recordatorios al calendario</button>';
+    if(lastPaid)o+='<div class="mu" style="margin-top:10px">✓ Cuota marcada como pagada · <button data-undo="1" style="min-height:32px;padding:0 10px">Deshacer</button></div>';
+    if(L.length)o+='<button id="pIcs" style="width:100%;margin-top:12px">📅 Agregar recordatorios al calendario</button>';
     card.innerHTML=o;
   }
   function markPaid(id,k,val){
@@ -780,16 +916,69 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     H.forEach(function(x){if(x.id===id)(x.cu||[]).forEach(function(c){if(c.k===k)c.paid=val})});
     svOk('cc_hist',JSON.stringify(H));
   }
+  function doAbono(){
+    var x=abSelected();if(!x){toast('No hay compras con deuda');return}
+    var a=abUsd();
+    if(!(a.amt>0)){toast('Escribe el monto del abono');return}
+    if(!a.uv){toast('Escribe la tasa BCV para abonar en Bs');return}
+    var g=Date.now(),res=null,snap=cuEdit(x.id,function(h){res=abApply(h,a.uv,a.cur,a.amt,a.r,g,g)});
+    var after=getHist().filter(function(h){return h.id===x.id})[0],done=!after||abResta(after)<0.005;
+    $('abAmt').value='';pedit=null;pendRender();histRender();
+    toast(done?'🎉 Compra pagada por completo':'✓ Abono de '+usd(res.used)+' aplicado'+(res.left>0.005?' (sobraron '+usd(res.left)+')':''),function(){cuSet(x.id,snap);pendRender();histRender()});
+  }
+  function doFecha(p,all){
+    var v=$('feDate').value;if(!v)return;
+    var nd=new Date(v+'T09:00:00');if(isNaN(nd.getTime())){toast('Fecha no válida');return}
+    var snap=cuEdit(p.id,function(x){
+      var cur=x.cu.filter(function(c){return c.k===p.k})[0];if(!cur)return;
+      var delta=nd.getTime()-cur.d;
+      x.cu.forEach(function(c){if(c.k===p.k)c.d=nd.getTime();else if(all&&c.k>p.k&&!c.paid)c.d+=delta});
+    });
+    pedit=null;pendRender();histRender();
+    toast(all?'✓ Fechas actualizadas':'✓ Fecha actualizada',function(){cuSet(p.id,snap);pendRender();histRender()});
+  }
+  $('abAmt').addEventListener('input',abPreview);
+  $('abSel').addEventListener('change',abPreview);
+  $('abCur').addEventListener('change',abPreview);
+  $('abCard').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='abGo'){doAbono();return}
+    if(b.id==='abFull'){
+      var x=abSelected();if(!x)return;
+      var resta=abResta(x),cur=$('abCur').value,r=num(rate.value);
+      if(cur==='VES'&&!r){toast('Escribe la tasa BCV para abonar en Bs');return}
+      $('abAmt').value=String(Math.round((cur==='USD'?resta:resta*r)*100)/100).replace('.',',');abPreview();return;
+    }
+    if(b.dataset.abq){$('abCur').value='USD';$('abAmt').value=String((num($('abAmt').value)||0)+(+b.dataset.abq)).replace('.',',');abPreview()}
+  });
   $('pendCard').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
+    var parse=function(t){var a=t.split(':');return {id:+a[0],k:+a[1],i:a[2]!==undefined?+a[2]:-1}};
     if(b.dataset.pay){
       var a=b.dataset.pay.split(':'),id=+a[0],k=+a[1];
-      markPaid(id,k,true);lastPaid={id:id,k:k};clearTimeout(paidT);paidT=setTimeout(function(){lastPaid=null;pendRender()},6000);
+      pedit=null;markPaid(id,k,true);lastPaid={id:id,k:k};clearTimeout(paidT);paidT=setTimeout(function(){lastPaid=null;pendRender()},6000);
       pendRender();histRender();return;
     }
     if(b.dataset.undo&&lastPaid){markPaid(lastPaid.id,lastPaid.k,false);lastPaid=null;clearTimeout(paidT);pendRender();histRender();return}
-    if(b.id==='pIcs')exportIcs();
+    if(b.id==='pIcs'){exportIcs();return}
+    if(b.dataset.pab){$('abSel').value=b.dataset.pab;abPreview();$('abCard').scrollIntoView({behavior:'smooth',block:'start'});$('abAmt').focus();return}
+    if(b.dataset.fe){var p2=parse(b.dataset.fe);pedit={kind:'fe',id:p2.id,k:p2.k};pendRender();return}
+    if(b.dataset.edx){pedit=null;pendRender();return}
+    if(b.dataset.feok){doFecha(parse(b.dataset.feok),b.dataset.all==='1');return}
+    if(b.dataset.pgdel){
+      var p4=parse(b.dataset.pgdel),snap4=cuEdit(p4.id,function(x){abRevert(x,p4.k)});
+      pendRender();histRender();
+      toast('Abono quitado',function(){cuSet(p4.id,snap4);pendRender();histRender()});
+      return;
+    }
+    if(b.dataset.abdel){
+      var p3=parse(b.dataset.abdel);
+      var snap3=cuEdit(p3.id,function(x){x.cu.forEach(function(c){if(c.k===p3.k&&c.ab){c.ab.splice(p3.i,1);if(c.paid&&cuRem(c)>0.005)c.paid=false}})});
+      pendRender();histRender();
+      toast('Abono quitado',function(){cuSet(p3.id,snap3);pendRender();histRender()});
+    }
   });
+
   function exportIcs(){
     var L=pendList();if(!L.length)return;
     var p2=function(n){return (n<10?'0':'')+n},e2=function(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')};
@@ -799,7 +988,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     L.forEach(function(z){
       var d=new Date(z.c.d),d2=new Date(z.c.d);d2.setDate(d2.getDate()+1);
       out.push('BEGIN:VEVENT','UID:'+z.x.id+'-'+z.c.k+'@cashea-bcv','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+dt(d),'DTEND;VALUE=DATE:'+dt(d2),
-        'SUMMARY:'+e2('Cashea: cuota '+z.c.k+'/'+z.n+' · '+usd(z.c.u)),
+        'SUMMARY:'+e2('Cashea: cuota '+z.c.k+'/'+z.n+' · '+usd(cuRem(z.c))),
         'DESCRIPTION:'+e2((z.x.st?z.x.st+'. ':'')+'La cuota está en dólares: se paga según la tasa BCV del día.'),
         'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Cuota de Cashea mañana','TRIGGER:-PT15H','END:VALARM',
         'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Cuota de Cashea hoy','TRIGGER:PT9H','END:VALARM','END:VEVENT');
@@ -936,11 +1125,12 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'pagar',el:function(){return document.querySelector('#t-pagar .card')},t:'🟡 Tu nivel de Cashea',d:'Elige tu nivel, el % de inicial y las cuotas. Si pones tu cupo, te avisa cuando te pasas. El alza de la tasa sirve para estimar cuánto pagarás en Bs en cada cuota.'},
     {tab:'pagar',el:function(){return $('out')},t:'⚖️ Normal vs Cashea',d:'Compara lado a lado lo que pagas hoy. Más abajo: el calendario de cuotas con fechas, en qué categoría se va tu dinero y el total.'},
     {tab:'pagar',el:function(){return $('mix')},t:'💵 Pago mixto y vuelto',d:'Si pagas con dólares y bolívares a la vez, anota cuánto entregas y te dice el vuelto o lo que falta. Incluye un campo opcional para el IGTF.'},
+    {tab:'pagar',el:function(){return $('qaCard')},t:'➕ ¿Se te olvidó algo?',d:'Si te acuerdas de algo a última hora, agrégalo aquí mismo con su precio y el total se actualiza al instante, sin volver a la lista.'},
     {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar y cómo pagaste. Si fue con Cashea, la app registra tus cuotas. Después limpia la lista para la próxima.'},
     {tab:'pagar',el:function(){return $('copy').parentNode},t:'📤 Compartir el resumen',d:'Copia el resumen de la compra o mándalo por WhatsApp con un toque.'},
-    {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Toca ✓ cuando pagues una, y usa el botón del calendario para recibir recordatorios en tu teléfono.'},
+    {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Cada compra tiene su tarjeta con lo que resta. Arriba eliges la compra y registras un abono, las veces que quieras: se aplica a sus cuotas en orden. Con 📅 cambias la fecha si la de Cashea es otra, y con ✓ marcas una cuota pagada.'},
     {tab:'historial',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
-    {tab:'historial',el:function(){return $('hist')},t:'📈 Historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, y con el CSV te llevas tus datos.'},
+    {tab:'historial',el:function(){return $('hist')},t:'📈 Historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, con ✏️ reabres una guardada para corregirla, y con el CSV te llevas tus datos.'},
     {tab:'mas',el:function(){return document.querySelector('#t-mas .card')},t:'📁 Listas guardadas',d:'Guarda tu mercado de siempre con un nombre y cárgalo cuando lo necesites.'},
     {tab:'mas',el:function(){return $('bkOut').closest('.card')},t:'💾 Respaldo',d:'Tus datos viven en este teléfono. Descarga un respaldo de vez en cuando y restáuralo si cambias de teléfono o borras los datos.'},
     {tab:'mas',el:function(){return $('profCard')},t:'👥 Perfiles',d:'Si varias personas usan este teléfono, cada una puede tener su perfil con su propio historial, listas y presupuestos. Cambias de perfil con el botón Usar.'},
@@ -1411,6 +1601,33 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     }
   });
 
+  /* ===== Agregar a última hora ===== */
+  $('qaCat').innerHTML=catOpts('otros');
+  function qaSync(){var l=items[items.length-1];if(l&&l.c)$('qaCur').value=l.c}
+  $('qaName').addEventListener('change',function(){
+    var nm=this.value.trim().toLowerCase();if(!nm)return;
+    var f=getFreq()[nm],cm=cmap()[nm];
+    if(f){
+      if(!num($('qaPrice').value)){var pr=freqPrice(f,$('qaCur').value);if(pr)$('qaPrice').value=pr}
+      $('qaCat').value=f.k||'otros';
+    }else if(cm)$('qaCat').value=cm;
+  });
+  function qaAdd(){
+    var n=$('qaName').value.trim(),p=num($('qaPrice').value),q=Math.max(1,Math.min(99,parseInt($('qaQty').value)||1));
+    if(!p){toast('Escribe el precio');$('qaPrice').focus();return}
+    var it={n:n,p:String($('qaPrice').value).trim(),q:q,c:$('qaCur').value,k:$('qaCat').value||'otros'};
+    var last=items[items.length-1];
+    if(last&&!last.n&&!num(last.p)&&!last.lid)items[items.length-1]=it;else items.push(it);
+    if(n){var m=cmap();m[n.toLowerCase()]=it.k;sv('cc_catmap',JSON.stringify(m))}
+    render();calc();
+    $('qaName').value='';$('qaPrice').value='';$('qaQty').value='1';
+    toast('✓ Agregado'+(n?': '+n:'')+' · total actualizado');
+    $('qaName').focus();
+  }
+  $('qaAdd').onclick=qaAdd;
+  $('qaPrice').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();qaAdd()}});
+  $('qaBack').onclick=function(){showTab('comprar')};
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1431,6 +1648,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     });
     if(t==='historial'){histRender();cbRender()}
+    if(t==='pagar')qaSync();
     if(t==='cuotas')pendRender();
     window.scrollTo(0,0);
   }
@@ -1523,8 +1741,11 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='2.6';
+  var APP_VERSION='2.9';
   var CHANGELOG=[
+    ['2.9','Agregar productos a última hora desde la pestaña Pagar y reabrir una compra guardada para corregirla.'],
+    ['2.8','Las cuotas se agrupan por compra y los abonos se registran a la compra que elijas, las veces que quieras, aplicándose a sus cuotas en orden.'],
+    ['2.7','Abonos a las cuotas de Cashea y fechas de cuotas editables (solo una o también las siguientes).'],
     ['2.6','Perfiles para varias personas en un mismo teléfono, bloqueo con PIN por perfil y tamaño de letra grande.'],
     ['2.5','Gráficos de gasto en el historial y presupuesto mensual por categoría, con avisos al comprar.'],
     ['2.4','Lista de compras con casillas, convertidor rápido de Bs y $, y descuento con IVA que ajusta todos los totales.'],
