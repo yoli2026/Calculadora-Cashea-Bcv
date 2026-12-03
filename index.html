@@ -12,7 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="alternate icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>try{var __t=localStorage.getItem("cc_theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
+<script>try{var __t=localStorage.getItem("cc_theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t);var __f=localStorage.getItem("cc_font");if(__f==="l"||__f==="xl")document.documentElement.setAttribute("data-fs",__f)}catch(e){}</script>
 <title>Calculadora Cashea + BCV</title>
 <style>
 :root{--bg:#f3f5f7;--card:#fff;--tx:#14171a;--mu:#5d6772;--bd:#dde1e6;--ac:#0a7d4b;--on:#fff;--ac2:#e8f5ee;--wa:#b45309;--rd:#d33;
@@ -21,7 +21,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#101315;--card:#1a1e21;--tx:#eef1f3;--mu:#9aa5ae;--bd:#2c3238;--ac:#3ddc97;--on:#06281a;--ac2:#14271f;--wa:#f5b15a;--rd:#ff6b6b;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 main{max-width:560px;margin:0 auto;padding:12px 12px 170px}
 header{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
 header svg{width:42px;height:42px;flex:none}
@@ -95,6 +95,13 @@ button:disabled{opacity:.45;cursor:default}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
+html[data-fs="l"]{font-size:112.5%}
+html[data-fs="xl"]{font-size:125%}
+#lock{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#0a7d4b,#04452a)}
+#lock[hidden]{display:none}
+.lk-box{background:var(--card);color:var(--tx);border-radius:22px;padding:22px;width:100%;max-width:340px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.lk-box h2{margin:0 0 4px;font-size:1.25rem}
+.lk-box p{margin:0 0 14px;color:var(--mu);font-size:.9rem}
 #tour{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40}
 #tourShield{position:fixed;top:0;left:0;right:0;bottom:0;background:transparent}
 #tourHole{position:fixed;border-radius:14px;border:2px solid #ffd54a;box-shadow:0 0 0 9999px rgba(0,0,0,.58);pointer-events:none}
@@ -167,7 +174,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 <div id="offBar" class="offbar" hidden role="status"></div>
 <header>
   <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0a7d4b"/><path d="M26 40h11l8 34h40l8-26H42" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="90" r="6" fill="#fff"/><circle cx="82" cy="90" r="6" fill="#fff"/><circle cx="76" cy="36" r="16" fill="#ffd54a"/><text x="76" y="43" text-anchor="middle" font-size="20" font-weight="700" fill="#0a7d4b" font-family="system-ui,sans-serif">$</text></svg>
-  <div><h1>Calculadora Cashea + BCV</h1><p>Suma, convierte y decide cómo pagar · <b class="appv"></b></p></div>
+  <div><h1>Calculadora Cashea + BCV</h1><p>Suma, convierte y decide cómo pagar · <b class="appv"></b><span id="profTag"></span></p></div>
   <button id="tourBtn" aria-label="Abrir la guía de la app" style="margin-left:auto;flex:none;min-height:42px;min-width:42px;padding:0;font-weight:700;border-radius:21px">?</button>
 </header>
 
@@ -295,6 +302,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <strong>🎨 Apariencia</strong>
   <div class="seg" id="themeSeg"><button data-th="auto">Automático</button><button data-th="light">☀️ Claro</button><button data-th="dark">🌙 Oscuro</button></div>
   <div class="mu">Automático sigue el modo claro u oscuro de tu teléfono y cambia solo cuando él cambie.</div>
+  <div style="margin-top:14px"><strong style="font-size:.9rem">Tamaño de letra</strong></div>
+  <div class="seg" id="fontSeg"><button data-fs="n">Normal</button><button data-fs="l">Grande</button><button data-fs="xl">Muy grande</button></div>
 </div>
 
 <div class="card">
@@ -302,6 +311,18 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <div class="mu" style="margin:2px 0 10px">Un recorrido corto que explica cada función. También la abres con el botón ? de arriba.</div>
   <button class="p" id="tourOpen" style="width:100%">Ver la guía</button>
   <label style="display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:.9rem;color:var(--tx)"><input type="checkbox" id="tourAuto" style="width:22px;min-height:22px;flex:none"> Mostrar la guía al abrir la app</label>
+</div>
+
+<div class="card" id="profCard">
+  <strong>👥 Perfiles</strong>
+  <div class="mu" style="margin:2px 0 10px">Si varias personas usan este teléfono, cada perfil tiene su propio historial, listas, presupuestos y PIN. La tasa BCV y la apariencia son comunes.</div>
+  <div id="profBody"></div>
+</div>
+
+<div class="card" id="pinCard">
+  <strong>🔒 Bloqueo con PIN</strong>
+  <div class="mu" style="margin:2px 0 10px">Protege este perfil: la app pedirá el PIN al abrirla. El PIN impide entrar a la app, pero no cifra los datos guardados en el teléfono.</div>
+  <div id="pinBody"></div>
 </div>
 
 <div class="card">
@@ -331,6 +352,18 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </div>
 <div id="tourBubble" hidden><button id="tbOpen">🎓 Guía</button><button id="tbX" aria-label="Cerrar la guía">✕</button></div>
 
+<div id="lock" hidden role="dialog" aria-label="Bloqueo con PIN">
+  <div class="lk-box">
+    <div style="font-size:2.4rem;line-height:1">🔒</div>
+    <h2 id="lkName">Principal</h2>
+    <p>Ingresa tu PIN para continuar</p>
+    <input id="lkPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" style="text-align:center;letter-spacing:.4em;font-size:1.4rem">
+    <div id="lkMsg" class="bad" style="min-height:1.4em;margin:6px 0"></div>
+    <button class="p" id="lkGo" style="width:100%">Entrar</button>
+    <button class="lnk" id="lkForgot" style="margin-top:10px">Olvidé mi PIN</button>
+  </div>
+</div>
+
 <div id="toast" hidden role="status"></div>
 
 <nav id="nav" aria-label="Secciones">
@@ -352,6 +385,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 (function(){
   function hideSplash(){var s=document.getElementById('splash');if(!s)return;s.classList.add('hide');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},600)}
   setTimeout(hideSplash,2000);
+  try{if(sessionStorage.getItem('cc_noSplash')==='1'){sessionStorage.removeItem('cc_noSplash');hideSplash()}}catch(e){}
   document.getElementById('splash').addEventListener('click',hideSplash);
 
   var $=function(i){return document.getElementById(i)};
@@ -372,8 +406,12 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   var blank=function(){return {n:'',p:'',q:1,c:'VES',k:'otros'}};
   var items=[blank()];
-  function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  var PGL=['cc_rate','cc_man','cc_auto','cc_theme','cc_font','cc_tour_off','cc_tour_seen','cc_tour_min','cc_inst_snooze','cc_profiles','cc_active'];
+  function rawG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  var ACT=rawG('cc_active')||'p1';
+  function K(k){return (ACT==='p1'||PGL.indexOf(k)>=0)?k:k+'@'+ACT}
+  function sv(k,v){try{localStorage.setItem(K(k),v)}catch(e){}}
+  function ld(k){try{return localStorage.getItem(K(k))}catch(e){return null}}
   var num=function(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
   var fmt=function(n,d){return n.toLocaleString('es-VE',{minimumFractionDigits:d,maximumFractionDigits:d})};
   var bs=function(n){return 'Bs '+fmt(n,2)},usd=function(n){return '$ '+fmt(n,2)};
@@ -613,7 +651,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   var hm='m',hArm=0,hArmT=0,hMsgT=0;
   function hmsg(t){var m=$('hMsg');m.textContent=t;clearTimeout(hMsgT);hMsgT=setTimeout(function(){m.textContent=''},3200)}
   function getHist(){try{var a=JSON.parse(ld('cc_hist'));return Array.isArray(a)?a:[]}catch(e){return []}}
-  function svOk(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+  function svOk(k,v){try{localStorage.setItem(K(k),v);return true}catch(e){return false}}
   function range(m){
     var n=new Date(),a,b;
     if(m==='w'){var d=(n.getDay()+6)%7;a=new Date(n.getFullYear(),n.getMonth(),n.getDate()-d);b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7);return [a,b,new Date(a.getFullYear(),a.getMonth(),a.getDate()-7),a]}
@@ -905,6 +943,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'historial',el:function(){return $('hist')},t:'📈 Historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, y con el CSV te llevas tus datos.'},
     {tab:'mas',el:function(){return document.querySelector('#t-mas .card')},t:'📁 Listas guardadas',d:'Guarda tu mercado de siempre con un nombre y cárgalo cuando lo necesites.'},
     {tab:'mas',el:function(){return $('bkOut').closest('.card')},t:'💾 Respaldo',d:'Tus datos viven en este teléfono. Descarga un respaldo de vez en cuando y restáuralo si cambias de teléfono o borras los datos.'},
+    {tab:'mas',el:function(){return $('profCard')},t:'👥 Perfiles',d:'Si varias personas usan este teléfono, cada una puede tener su perfil con su propio historial, listas y presupuestos. Cambias de perfil con el botón Usar.'},
+    {tab:'mas',el:function(){return $('pinCard')},t:'🔒 Bloqueo con PIN',d:'Pon un PIN de 4 a 6 números para que la app lo pida al abrirla. Cada perfil puede tener el suyo. Y en Apariencia puedes agrandar la letra.'},
     {tab:'comprar',t:'🎉 Listo',d:'Ya conoces la app. Si algo se te olvida, toca el botón ? de arriba o abre Más → Guía de la app.'}
   ];
   function tourSync(){$('tourAuto').checked=ld('cc_tour_off')!=='1'&&ld('cc_tour_seen')!=='1'}
@@ -969,7 +1009,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     tourSync();
     var off=ld('cc_tour_off')==='1',seen=ld('cc_tour_seen')==='1',m=ld('cc_tour_min');
     if(m!==null&&m!==''&&!seen){tcur=parseInt(m)||0;$('tbOpen').textContent='🎓 Guía '+(tcur+1)+'/'+TSTEPS.length;$('tourBubble').hidden=false}
-    else if(!off&&!seen)setTimeout(function(){tourStart(0)},2600);
+    else if(!off&&!seen)setTimeout(function(){if($('lock').hidden)tourStart(0)},2600);
   }
 
   /* ===== Botones rápidos de monto ===== */
@@ -1222,6 +1262,155 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     }
   });
 
+  /* ===== Letra grande ===== */
+  function applyFont(){
+    var v=rawG('cc_font'),m=(v==='l'||v==='xl')?v:'n',root=document.documentElement;
+    if(m==='n')root.removeAttribute('data-fs');else root.setAttribute('data-fs',m);
+    Array.prototype.forEach.call(document.querySelectorAll('#fontSeg button'),function(b){b.classList.toggle('on',b.dataset.fs===m)});
+    tourPlace(false);
+  }
+  $('fontSeg').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    try{localStorage.setItem('cc_font',b.dataset.fs)}catch(er){}
+    applyFont();
+  });
+
+  /* ===== Perfiles ===== */
+  function getProfiles(){
+    try{var a=JSON.parse(rawG('cc_profiles'));if(Array.isArray(a)&&a.length){if(!a.some(function(p){return p.id==='p1'}))a.unshift({id:'p1',n:'Principal'});return a}}catch(e){}
+    return [{id:'p1',n:'Principal'}];
+  }
+  function saveProfiles(a){try{localStorage.setItem('cc_profiles',JSON.stringify(a))}catch(e){}}
+  function profName(id){var p=getProfiles().filter(function(x){return x.id===id})[0];return p?p.n:'Principal'}
+  function profKeys(id){
+    var ks=[];
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(id==='p1'){if(k.indexOf('cc_')===0&&k.indexOf('@')<0&&PGL.indexOf(k)<0)ks.push(k)}
+        else if(k.slice(-(id.length+1))==='@'+id)ks.push(k);
+      }
+    }catch(e){}
+    return ks;
+  }
+  var profEdit=null;
+  function profRender(){
+    var P=getProfiles(),o='';
+    P.forEach(function(p){
+      var act=p.id===ACT,ed=profEdit===p.id;
+      o+='<div class="hrow"><div style="flex:1;min-width:0">'+(ed?'<input data-pn="'+p.id+'" value="'+esc(p.n)+'" maxlength="20" style="min-height:40px">':'<b>'+esc(p.n)+'</b>'+(act?' <span class="ok" style="font-size:.8rem">● activo</span>':''))+'</div>'+
+        (ed?'<button class="p" data-pok="'+p.id+'">OK</button>':
+          (act?'':'<button data-puse="'+p.id+'">Usar</button>')+'<button data-pedit="'+p.id+'" aria-label="Cambiar nombre">✏️</button>'+((p.id==='p1'||act)?'':'<button data-pdel="'+p.id+'" aria-label="Eliminar perfil" style="color:var(--rd)">🗑</button>'))+'</div>';
+    });
+    if(P.length<6)o+='<div style="display:flex;gap:8px;margin-top:10px"><input id="profNew" style="min-width:0;flex:1" placeholder="Nombre del nuevo perfil" maxlength="20" autocomplete="off"><button class="p" id="profAdd" style="flex:none">Agregar</button></div>';
+    $('profBody').innerHTML=o;
+    $('profTag').textContent=P.length>1?' · 👤 '+profName(ACT):'';
+  }
+  function profAddNow(){
+    var inp=$('profNew'),n=inp?inp.value.trim().slice(0,20):'';if(!n)return;
+    var P=getProfiles();if(P.length>=6)return;
+    P.push({id:'p'+Date.now().toString(36),n:n});saveProfiles(P);profRender();toast('✓ Perfil “'+n+'” creado. Toca Usar para cambiarte a él.');
+  }
+  $('profCard').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='profAdd'){profAddNow();return}
+    if(b.dataset.puse){
+      try{localStorage.setItem('cc_active',b.dataset.puse)}catch(er){}
+      try{sessionStorage.setItem('cc_noSplash','1')}catch(er){}
+      location.reload();return;
+    }
+    if(b.dataset.pedit){profEdit=b.dataset.pedit;profRender();var i=$('profBody').querySelector('[data-pn]');if(i)i.focus();return}
+    if(b.dataset.pok){
+      var id=b.dataset.pok,v=($('profBody').querySelector('[data-pn]')||{}).value||'',P=getProfiles();
+      v=v.trim().slice(0,20);
+      if(v)P.forEach(function(p){if(p.id===id)p.n=v});
+      saveProfiles(P);profEdit=null;profRender();pinRender();return;
+    }
+    if(b.dataset.pdel){
+      var did=b.dataset.pdel,P2=getProfiles(),entry=P2.filter(function(p){return p.id===did})[0];if(!entry)return;
+      var snap={};profKeys(did).forEach(function(k){snap[k]=rawG(k)});
+      profKeys(did).forEach(function(k){try{localStorage.removeItem(k)}catch(er){}});
+      saveProfiles(P2.filter(function(p){return p.id!==did}));profRender();
+      toast('Perfil “'+entry.n+'” eliminado',function(){
+        Object.keys(snap).forEach(function(k){try{localStorage.setItem(k,snap[k])}catch(er){}});
+        var P3=getProfiles();P3.push(entry);saveProfiles(P3);profRender();
+      });
+    }
+  });
+  $('profCard').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='profNew'){e.preventDefault();profAddNow()}});
+
+  /* ===== Bloqueo con PIN ===== */
+  function pinHash(pin){
+    var str='cashea-bcv:'+ACT+':'+pin;
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(b){
+        return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');
+      });
+    }
+    var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;
+    return Promise.resolve('d'+h);
+  }
+  function showLock(){$('lkName').textContent=profName(ACT);$('lkPin').value='';$('lkMsg').textContent='';$('lock').hidden=false;setTimeout(function(){$('lkPin').focus()},60)}
+  function lockInit(){if(ld('cc_pin'))showLock()}
+  var lkFails=0,lkUntil=0,lkArm=0,hiddenAt=0;
+  function tryUnlock(){
+    if(Date.now()<lkUntil){$('lkMsg').textContent='Espera unos segundos…';return}
+    var pin=$('lkPin').value;if(!pin)return;
+    pinHash(pin).then(function(h){
+      if(h===ld('cc_pin')){lkFails=0;$('lock').hidden=true;$('lkPin').value='';$('lkMsg').textContent=''}
+      else{
+        lkFails++;$('lkPin').value='';
+        if(lkFails>=5){lkUntil=Date.now()+30000;lkFails=0;$('lkMsg').textContent='Demasiados intentos. Espera 30 segundos.'}
+        else $('lkMsg').textContent='PIN incorrecto';
+      }
+    });
+  }
+  $('lkGo').onclick=tryUnlock;
+  $('lkPin').addEventListener('keydown',function(e){if(e.key==='Enter')tryUnlock()});
+  $('lkForgot').onclick=function(){
+    var b=this;
+    if(!lkArm){lkArm=1;b.textContent='Toca otra vez: se borrarán los datos de este perfil';setTimeout(function(){lkArm=0;b.textContent='Olvidé mi PIN'},6000);return}
+    profKeys(ACT).forEach(function(k){try{localStorage.removeItem(k)}catch(er){}});
+    location.reload();
+  };
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden')hiddenAt=Date.now();
+    else if(ld('cc_pin')&&ld('cc_pinrelock')==='1'&&hiddenAt&&Date.now()-hiddenAt>5*60*1000)showLock();
+  });
+  function pinRender(){
+    var has=!!ld('cc_pin'),o='';
+    var f='type="password" inputmode="numeric" maxlength="6" autocomplete="off"';
+    if(!has){
+      o='<div class="row c2"><input id="pinNew" '+f+' placeholder="PIN nuevo (4 a 6 dígitos)"><input id="pinNew2" '+f+' placeholder="Repite el PIN"></div><button class="p" id="pinSet" style="width:100%;margin-top:8px">Activar bloqueo</button>';
+    }else{
+      o='<div class="ok" style="margin-bottom:8px">🔒 Activado en el perfil “'+esc(profName(ACT))+'”</div><div class="row c2"><input id="pinCur" '+f+' placeholder="PIN actual"><input id="pinNew" '+f+' placeholder="PIN nuevo (vacío = quitar)"></div><button class="p" id="pinSave" style="width:100%;margin-top:8px">Guardar cambio</button>'+
+        '<label style="display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:.9rem;color:var(--tx)"><input type="checkbox" id="pinRelock" style="width:22px;min-height:22px;flex:none"> Pedir el PIN también al volver a la app tras 5 minutos</label>';
+    }
+    o+='<div id="pinMsg" class="mu" style="margin-top:8px;min-height:1.2em"></div>';
+    $('pinBody').innerHTML=o;
+    if(has)$('pinRelock').checked=ld('cc_pinrelock')==='1';
+  }
+  function pinMsg(t,bad){var m=$('pinMsg');if(!m)return;m.className=bad?'bad':'mu';m.textContent=t}
+  $('pinCard').addEventListener('change',function(e){if(e.target.id==='pinRelock')sv('cc_pinrelock',e.target.checked?'1':'0')});
+  $('pinCard').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var re=/^\d{4,6}$/;
+    if(b.id==='pinSet'){
+      var a=$('pinNew').value,c=$('pinNew2').value;
+      if(!re.test(a)){pinMsg('El PIN debe tener de 4 a 6 números.',1);return}
+      if(a!==c){pinMsg('Los dos PIN no coinciden.',1);return}
+      pinHash(a).then(function(h){sv('cc_pin',h);pinRender();toast('🔒 Bloqueo activado')});
+    }else if(b.id==='pinSave'){
+      var cur=$('pinCur').value,nw=$('pinNew').value;
+      pinHash(cur).then(function(h){
+        if(h!==ld('cc_pin')){pinMsg('El PIN actual no es correcto.',1);return}
+        if(!nw){sv('cc_pin','');sv('cc_pinrelock','0');pinRender();toast('Bloqueo quitado');return}
+        if(!re.test(nw)){pinMsg('El PIN nuevo debe tener de 4 a 6 números.',1);return}
+        pinHash(nw).then(function(h2){sv('cc_pin',h2);pinRender();toast('✓ PIN cambiado')});
+      });
+    }
+  });
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1282,7 +1471,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   fillLists();
 
   $('mixIgtf').value=ld('cc_igtf')||'';
-  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();
+  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();
 })();
 </script>
 <script>
@@ -1334,8 +1523,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='2.5';
+  var APP_VERSION='2.6';
   var CHANGELOG=[
+    ['2.6','Perfiles para varias personas en un mismo teléfono, bloqueo con PIN por perfil y tamaño de letra grande.'],
     ['2.5','Gráficos de gasto en el historial y presupuesto mensual por categoría, con avisos al comprar.'],
     ['2.4','Lista de compras con casillas, convertidor rápido de Bs y $, y descuento con IVA que ajusta todos los totales.'],
     ['2.3','Semáforo de conveniencia de Cashea, tabla detallada de pagos, aviso de cupo insuficiente con ajuste automático, botón Deshacer, botones rápidos de monto, aviso inteligente sin conexión, modo claro/oscuro a elección y compartir como imagen.'],
