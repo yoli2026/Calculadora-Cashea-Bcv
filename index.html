@@ -95,6 +95,8 @@ button:disabled{opacity:.45;cursor:default}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+input[type=range]{border:0;background:none;padding:0;min-height:40px;accent-color:var(--ac)}
 .duebar{display:flex;align-items:stretch;border-radius:14px;margin:0 0 12px;overflow:hidden}
 .duebar[hidden]{display:none}
 .duebar.y{background:var(--wa);color:var(--on)}
@@ -258,13 +260,28 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   </div>
   <div id="alzaInfo" class="mu" style="font-size:.78rem;margin-top:6px"></div>
   <details id="ovD" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center">✏️ Ajustar a lo que cobra Cashea</summary>
-    <div class="row c2" style="margin-top:8px">
-      <div><label for="iniOv">Inicial real ($)</label><input id="iniOv" inputmode="decimal" autocomplete="off" placeholder="Automático"></div>
-      <div><label for="cuoOv">Cada cuota real ($)</label><input id="cuoOv" inputmode="decimal" autocomplete="off" placeholder="Automático"></div>
-    </div>
-    <div class="note">Si Cashea te muestra montos distintos al cálculo, escríbelos aquí y todo se ajusta: comparación, tabla de pagos, semáforo y las cuotas que se guarden. Déjalos vacíos para usar el cálculo automático.</div>
+    <input id="iniOv" type="hidden">
+    <div style="margin-top:8px"><label for="cuoOv">Cada cuota real ($)</label><input id="cuoOv" inputmode="decimal" autocomplete="off" placeholder="Automático"></div>
+    <div class="note">La inicial la eliges arriba, en “Inicial a pagar hoy”. Si Cashea te cobra por cada cuota un monto distinto al cálculo, escríbelo aquí y todo se ajusta: comparación, tabla de pagos, semáforo y las cuotas que se guarden. Déjalo vacío para usar el cálculo automático.</div>
   </details>
   <div class="note">El % de inicial cambia según tu nivel, el comercio y las promos del día. Confírmalo en la app de Cashea antes de pagar. El alza de la tasa es una estimación para calcular cuánto pagarás en Bs en cada cuota (0 si no quieres estimar).</div>
+</div>
+
+<div class="card" id="iniCard">
+  <strong>💵 Inicial a pagar hoy con Cashea</strong>
+  <div class="big" id="iniShow" style="margin-top:6px">—</div>
+  <div class="mu" id="iniSub" style="margin-bottom:6px"></div>
+  <input type="range" id="iniRange" min="0" max="100" step="1" value="40" aria-label="Porcentaje de inicial">
+  <div class="chips" id="iniChips" style="margin-top:4px">
+    <button class="chip" data-ip="min" id="iniMin">Mínimo</button>
+    <button class="chip" data-ip="50">50%</button><button class="chip" data-ip="60">60%</button><button class="chip" data-ip="70">70%</button><button class="chip" data-ip="80">80%</button>
+    <button class="chip" data-ip="100">Todo hoy</button>
+  </div>
+  <div class="row c2" style="margin-top:12px">
+    <div><label for="iniAmt">O escribe el monto que quieres pagar</label><input id="iniAmt" inputmode="decimal" autocomplete="off" placeholder="Ej: 45"></div>
+    <div><label for="iniCur">Moneda</label><select id="iniCur"><option value="USD">$ dólares</option><option value="VES">Bs bolívares</option></select></div>
+  </div>
+  <div id="iniWarn" class="note" hidden></div>
 </div>
 
 <div id="out"></div>
@@ -522,20 +539,19 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       bi='<div class="bar'+(over?' over':'')+'"><i style="width:'+Math.min(f,100)+'%"></i></div><div class="mu">Llevas '+usd(T)+' de '+usd(Bd)+' ('+fmt(f,0)+'%) · '+(over?'<span class="bad">te pasaste por '+usd(T-Bd)+'</span>':'te quedan '+usd(Bd-T))+'</div>';
     }else if(Bd){bi='<div class="mu" style="margin-top:6px">Escribe la tasa BCV para comparar con el presupuesto.</div>'}
     $('budInfo').innerHTML=bi;
-    if(!r){lastCalc=null;mixRender();lastText='';$('bN').textContent='—';$('bC').textContent='—';
+    if(!r){lastCalc=null;mixRender();iniRender(null);lastText='';$('bN').textContent='—';$('bC').textContent='—';
       $('out').innerHTML='<div class="card"><div class="mu">Escribe la tasa BCV para ver los totales.</div></div>';return}
     var TB=T*r,P=Math.min(Math.max(num(pct.value),0),100),n=parseInt(cu.value)||1;
     var ini=T*P/100,rest=T-ini,cuo=rest/n,g=num(alza.value)/100,cp=num(cupo.value);
-    var iniOv=num($('iniOv').value),cuoOv=num($('cuoOv').value),adjOn=T>0&&(iniOv>0||cuoOv>0);
-    if(adjOn){
-      if(iniOv>0)ini=iniOv;
-      if(cuoOv>0){cuo=cuoOv;rest=cuo*n}else{rest=T-ini;cuo=rest/n}
-      P=Math.min(100,ini/T*100);
-    }
+    var iniOv=num($('iniOv').value),cuoOv=num($('cuoOv').value),adjOn=T>0&&cuoOv>0,chosen=T>0&&iniOv>0,iniCap=false;
+    if(chosen){ini=Math.min(iniOv,T);iniCap=iniOv>T+0.005}
+    if(adjOn){cuo=cuoOv;rest=cuo*n}else if(chosen){rest=T-ini;cuo=rest/n}
+    if(chosen||adjOn)P=Math.min(100,ini/T*100);
     $('ovD').querySelector('summary').textContent='✏️ Ajustar a lo que cobra Cashea'+(adjOn?' · activo':'');
+    iniRender({T:T,ini:ini,P:P,rest:rest,cuo:cuo,n:n,r:r,cap:iniCap,chosen:chosen});
     $('bN').textContent=bs(TB);$('bC').textContent=bs(ini*r);$('bCs').textContent='🟡 Cashea hoy ('+fmt(P,0)+'%)';
     var schedTxt='',totC=ini*r,d0=Date.now(),rows='';
-    for(var k=1;k<=n;k++){
+    for(var k=1;k<=(rest<0.005?0:n);k++){
       var rk=r*Math.pow(1+g,k),ds=new Date(d0+k*15*864e5).toLocaleDateString('es-VE',{weekday:'short',day:'numeric',month:'short'});
       totC+=cuo*rk;
       rows+='<tr><td>Cuota '+k+'</td><td>'+ds+'</td><td>'+usd(cuo)+'</td><td>'+bs(cuo*rk)+'</td></tr>';
@@ -588,7 +604,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     var catCard=T>0?'<div class="card"><strong>📊 En qué se va el dinero</strong>'+catBars(ct,T)+'</div>':'';
     $('out').innerHTML=alertCard+semCard+'<div class="cmp">'+
       '<div class="card"><strong>💵 Pago normal</strong><div class="mu" style="margin-top:6px">Pagas hoy</div><div class="big">'+bs(TB)+'</div><div class="line"><span>En dólares</span><b>'+usd(T)+'</b></div></div>'+
-      '<div class="card res"><strong>🟡 Con Cashea</strong><div class="mu" style="margin-top:6px">Pagas hoy ('+fmt(P,0)+'%)</div><div class="big">'+bs(ini*r)+'</div><div class="line"><span>Inicial</span><b>'+usd(ini)+'</b></div><div class="line"><span>'+n+' cuota'+(n>1?'s':'')+' de</span><b>'+usd(cuo)+'</b></div><div class="line"><span></span><b>≈ '+bs(cuo*r)+'</b></div></div></div>'+
+      '<div class="card res"><strong>🟡 Con Cashea</strong><div class="mu" style="margin-top:6px">Pagas hoy ('+fmt(P,0)+'%)</div><div class="big">'+bs(ini*r)+'</div><div class="line"><span>Inicial</span><b>'+usd(ini)+'</b></div>'+(rest<0.005?'<div class="line"><span>Cuotas</span><b>Sin cuotas</b></div>':'<div class="line"><span>'+n+' cuota'+(n>1?'s':'')+' de</span><b>'+usd(cuo)+'</b></div><div class="line"><span></span><b>≈ '+bs(cuo*r)+'</b></div>')+'</div></div>'+
       cal+
       '<div class="card">'+adj+adjC+'<div class="line"><span>Total de la compra</span><b>'+usd(T)+' ≈ '+bs(TB)+'</b></div>'+
       '<div class="line"><span>Difieres con Cashea</span><b>'+usd(rest)+' ≈ '+bs(rest*r)+'</b></div>'+
@@ -704,8 +720,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     setInfo();fetchAuto();
   };
   bud.oninput=function(){sv('cc_bud',bud.value);calc()};
-  lvl.onchange=function(){pct.value=LV[lvl.value];sv('cc_lvl',lvl.value);sv('cc_pct',pct.value);calc()};
-  pct.oninput=function(){sv('cc_pct',pct.value);calc()};
+  lvl.onchange=function(){pct.value=LV[lvl.value];sv('cc_lvl',lvl.value);sv('cc_pct',pct.value);$('iniOv').value='';$('iniAmt').value='';calc()};
+  pct.oninput=function(){sv('cc_pct',pct.value);$('iniOv').value='';$('iniAmt').value='';calc()};
   cu.onchange=calc;
   cupo.oninput=function(){sv('cc_cupo',cupo.value);calc()};
   alza.oninput=function(){sv('cc_alza',alza.value);sv('cc_alza_man','1');alzaApply();calc()};
@@ -1175,6 +1191,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'comprar',el:function(){return $('bar')},fixed:1,t:'💵 Tu total siempre a la vista',d:'Esta barra te dice cuánto pagas normal y cuánto pagas hoy si usas Cashea, mientras sigues agregando productos.'},
     {tab:'comprar',el:function(){return $('goPay')},t:'Cuando termines',d:'Toca “Ver cómo pagar” para pasar a la pestaña Pagar.'},
     {tab:'pagar',el:function(){return document.querySelector('#t-pagar .card')},t:'🟡 Tu nivel de Cashea',d:'Elige tu nivel, el % de inicial y las cuotas. Si pones tu cupo, te avisa cuando te pasas. El alza de la tasa sirve para estimar cuánto pagarás en Bs en cada cuota. Y si Cashea te cobra montos distintos, ajústalos en “Ajustar a lo que cobra Cashea”.'},
+    {tab:'pagar',el:function(){return $('iniCard')},t:'💵 Elige tu inicial',d:'Decide cuánto pagas hoy: usa el deslizador, un botón rápido (mínimo de tu nivel, 50%, 70%…) o escribe el monto exacto en $ o en Bs. Verás al instante cuánto financias y de cuánto son tus cuotas. Mientras más inicial, menos cuotas debes.'},
     {tab:'pagar',el:function(){return $('out')},t:'⚖️ Normal vs Cashea',d:'Compara lado a lado lo que pagas hoy. Más abajo: el calendario de cuotas con fechas, en qué categoría se va tu dinero y el total.'},
     {tab:'pagar',el:function(){return $('mix')},t:'💵 Pago mixto y vuelto',d:'Si pagas con dólares y bolívares a la vez, anota cuánto entregas y te dice el vuelto o lo que falta. Incluye un campo opcional para el IGTF.'},
     {tab:'pagar',el:function(){return $('qaCard')},t:'➕ ¿Se te olvidó algo?',d:'Si te acuerdas de algo a última hora, agrégalo aquí mismo con su precio y el total se actualiza al instante, sin volver a la lista.'},
@@ -1276,7 +1293,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   });
   $('out').addEventListener('click',function(e){
     var b=e.target.closest('[data-pct]');if(!b)return;
-    pct.value=b.dataset.pct;sv('cc_pct',pct.value);calc();toast('Inicial ajustada a '+pct.value+'%');
+    pct.value=b.dataset.pct;sv('cc_pct',pct.value);$('iniOv').value='';$('iniAmt').value='';calc();toast('Inicial ajustada a '+pct.value+'%');
   });
 
   /* ===== Aviso de conexión ===== */
@@ -1884,6 +1901,42 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   });
   $('ppuAdd').onclick=function(){if(ppu.length>=5){toast('Máximo 5 presentaciones');return}ppu.push({p:'',c:ppu[ppu.length-1].c,q:'',u:ppu[ppu.length-1].u});ppuRows()};
 
+  /* ===== Elegir la inicial ===== */
+  function iniRender(o){
+    var show=$('iniShow'),sub=$('iniSub'),warn=$('iniWarn'),rg=$('iniRange');
+    if(!o){show.textContent='—';sub.textContent='Escribe la tasa BCV para ver la inicial.';warn.hidden=true;return}
+    if(!(o.T>0)){show.textContent='—';sub.textContent='Agrega productos para elegir tu inicial.';warn.hidden=true;return}
+    var minP=LV[lvl.value]||40,minAmt=o.T*minP/100,fr=o.P%1,pTxt=fmt(o.P,(fr<0.05||fr>0.95)?0:1)+'%';
+    show.innerHTML=usd(o.ini)+' <span style="font-size:.85rem;font-weight:400">≈ '+bs(o.ini*o.r)+'</span>';
+    sub.innerHTML=(o.chosen?'Monto elegido por ti · ':'')+pTxt+' de la compra · '+(o.rest<0.005?'sin cuotas: pagas todo hoy':'financias '+usd(o.rest)+' en '+o.n+(o.n>1?' cuotas':' cuota')+' de '+usd(o.cuo));
+    if(document.activeElement!==rg)rg.value=String(Math.round(Math.min(100,o.P)));
+    Array.prototype.forEach.call($('iniChips').querySelectorAll('[data-ip]'),function(b){
+      var v=b.dataset.ip==='min'?minP:+b.dataset.ip;
+      if(b.dataset.ip==='min')b.textContent='Mínimo '+fmt(minP,0)+'% · '+usd(minAmt);
+      b.hidden=(b.dataset.ip!=='min'&&v<minP-0.5);
+      b.classList.toggle('on',!o.chosen&&Math.abs(o.P-v)<0.05);
+    });
+    var w=[];
+    if(o.cap)w.push('La inicial no puede ser mayor que el total: se usó el total de la compra.');
+    if(o.P<minP-0.05)w.push('Tu nivel pide al menos '+fmt(minP,0)+'% ('+usd(minAmt)+'). Cashea solo acepta menos en promociones: confírmalo en su app.');
+    warn.innerHTML=w.join('<br>');warn.hidden=!w.length;
+  }
+  function iniPick(v){pct.value=String(v);sv('cc_pct',pct.value);$('iniOv').value='';$('iniAmt').value='';calc()}
+  $('iniChips').addEventListener('click',function(e){
+    var b=e.target.closest('[data-ip]');if(!b)return;
+    iniPick(b.dataset.ip==='min'?(LV[lvl.value]||40):+b.dataset.ip);
+  });
+  $('iniRange').addEventListener('input',function(){iniPick(+this.value)});
+  function iniAmtApply(){
+    var a=num($('iniAmt').value),cur=$('iniCur').value,r=num(rate.value);
+    if(!(a>0)){$('iniOv').value='';calc();return}
+    var u=cur==='USD'?a:(r?a/r:0);
+    if(!u){toast('Escribe la tasa BCV para usar bolívares');return}
+    $('iniOv').value=String(Math.round(u*100)/100).replace('.',',');calc();
+  }
+  $('iniAmt').addEventListener('input',iniAmtApply);
+  $('iniCur').addEventListener('change',iniAmtApply);
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1997,8 +2050,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='3.2';
+  var APP_VERSION='3.3';
   var CHANGELOG=[
+    ['3.3','Elegir la inicial al pagar con Cashea: deslizador, botones rápidos o el monto exacto en $ o Bs, con aviso si es menor al mínimo de tu nivel.'],
     ['3.2','Aviso al abrir con las cuotas que vencen, historial de la tasa BCV con alza por quincena calculada sola y comparador de precio por kilo o litro.'],
     ['3.1','Ajustar la inicial y el precio de cada cuota para que coincidan con lo que cobra Cashea, tanto al calcular como en las cuotas ya guardadas.'],
     ['3.0','La pantalla ya no se apaga mientras la app está abierta (se puede desactivar en Más).'],
