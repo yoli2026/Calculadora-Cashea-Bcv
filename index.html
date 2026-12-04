@@ -241,6 +241,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     <div><label for="cupo">Cupo disponible ($)</label><input id="cupo" inputmode="decimal" autocomplete="off" placeholder="Opcional"></div>
     <div><label for="alza">Alza de la tasa por quincena (%)</label><input id="alza" inputmode="decimal" autocomplete="off"></div>
   </div>
+  <details id="ovD" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center">✏️ Ajustar a lo que cobra Cashea</summary>
+    <div class="row c2" style="margin-top:8px">
+      <div><label for="iniOv">Inicial real ($)</label><input id="iniOv" inputmode="decimal" autocomplete="off" placeholder="Automático"></div>
+      <div><label for="cuoOv">Cada cuota real ($)</label><input id="cuoOv" inputmode="decimal" autocomplete="off" placeholder="Automático"></div>
+    </div>
+    <div class="note">Si Cashea te muestra montos distintos al cálculo, escríbelos aquí y todo se ajusta: comparación, tabla de pagos, semáforo y las cuotas que se guarden. Déjalos vacíos para usar el cálculo automático.</div>
+  </details>
   <div class="note">El % de inicial cambia según tu nivel, el comercio y las promos del día. Confírmalo en la app de Cashea antes de pagar. El alza de la tasa es una estimación para calcular cuánto pagarás en Bs en cada cuota (0 si no quieres estimar).</div>
 </div>
 
@@ -325,6 +332,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <div style="display:flex;gap:8px"><input id="listName" style="min-width:0;flex:1" placeholder="Ej: Mercado semanal" autocomplete="off" maxlength="40"><button class="p" id="listSave" style="flex:none">Guardar</button></div>
   <div style="display:flex;gap:8px;margin-top:8px"><select id="listSel" style="min-width:0;flex:1"></select><button id="listLoad" style="flex:none">Cargar</button><button id="listDel" style="flex:none" aria-label="Eliminar lista">🗑</button></div>
   <div class="mu" id="listMsg" style="margin-top:6px;min-height:1.2em"></div>
+</div>
+
+<div class="card" id="wakeCard">
+  <strong>🔆 Pantalla</strong>
+  <label style="display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:.95rem;color:var(--tx)"><input type="checkbox" id="wakeChk" style="width:22px;min-height:22px;flex:none"> Mantener la pantalla encendida mientras uso la app</label>
+  <div id="wakeInfo" class="mu" style="margin-top:8px"></div>
+  <div class="mu" style="margin-top:4px;font-size:.78rem">Gasta un poco más de batería. Se suspende sola si sales de la app o si el teléfono está en ahorro de batería.</div>
 </div>
 
 <div class="card">
@@ -435,7 +449,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   var blank=function(){return {n:'',p:'',q:1,c:'VES',k:'otros'}};
   var items=[blank()];
-  var PGL=['cc_rate','cc_man','cc_auto','cc_theme','cc_font','cc_tour_off','cc_tour_seen','cc_tour_min','cc_inst_snooze','cc_profiles','cc_active'];
+  var PGL=['cc_rate','cc_man','cc_auto','cc_theme','cc_font','cc_wake','cc_tour_off','cc_tour_seen','cc_tour_min','cc_inst_snooze','cc_profiles','cc_active'];
   function rawG(k){try{return localStorage.getItem(k)}catch(e){return null}}
   var ACT=rawG('cc_active')||'p1';
   function K(k){return (ACT==='p1'||PGL.indexOf(k)>=0)?k:k+'@'+ACT}
@@ -494,6 +508,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       $('out').innerHTML='<div class="card"><div class="mu">Escribe la tasa BCV para ver los totales.</div></div>';return}
     var TB=T*r,P=Math.min(Math.max(num(pct.value),0),100),n=parseInt(cu.value)||1;
     var ini=T*P/100,rest=T-ini,cuo=rest/n,g=num(alza.value)/100,cp=num(cupo.value);
+    var iniOv=num($('iniOv').value),cuoOv=num($('cuoOv').value),adjOn=T>0&&(iniOv>0||cuoOv>0);
+    if(adjOn){
+      if(iniOv>0)ini=iniOv;
+      if(cuoOv>0){cuo=cuoOv;rest=cuo*n}else{rest=T-ini;cuo=rest/n}
+      P=Math.min(100,ini/T*100);
+    }
+    $('ovD').querySelector('summary').textContent='✏️ Ajustar a lo que cobra Cashea'+(adjOn?' · activo':'');
     $('bN').textContent=bs(TB);$('bC').textContent=bs(ini*r);$('bCs').textContent='🟡 Cashea hoy ('+fmt(P,0)+'%)';
     var schedTxt='',totC=ini*r,d0=Date.now(),rows='';
     for(var k=1;k<=n;k++){
@@ -507,7 +528,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       cal='<div class="card"><strong>📅 Tabla de pagos</strong><div class="mu" style="margin:2px 0 8px">Fechas aproximadas, cada 15 días · tasa estimada +'+fmt(g*100,1)+'% por quincena</div>'+
         '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Pago</th><th>Fecha</th><th>En $</th><th>En Bs (est.)</th></tr></thead><tbody>'+
         '<tr><td>Inicial</td><td>Hoy</td><td>'+usd(ini)+'</td><td>'+bs(ini*r)+'</td></tr>'+rows+
-        '</tbody><tfoot><tr><td colspan="2">Total</td><td>'+usd(T)+'</td><td>'+bs(totC)+'</td></tr></tfoot></table></div>'+
+        '</tbody><tfoot><tr><td colspan="2">Total</td><td>'+usd(adjOn?ini+cuo*n:T)+'</td><td>'+bs(totC)+'</td></tr></tfoot></table></div>'+
         '<div class="line" style="margin-top:6px"><span class="mu">Frente al pago normal de hoy</span><span class="'+(diff>0.005?'bad':'mu')+'">'+(diff<0?'− ':'+ ')+bs(Math.abs(diff))+'</span></div></div>';
     }
     if(cp>0&&T>0){
@@ -540,13 +561,18 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       adj='<div class="line"><span class="mu">Subtotal</span><span>'+usd(sub)+'</span></div>'+(dAmt>0?'<div class="line"><span class="mu">Descuento '+fmt(dsc*100,1)+'%</span><span class="ok">− '+usd(dAmt)+'</span></div>':'')+(ivaAmt>0?'<div class="line"><span class="mu">IVA '+fmt(ivp*100,1)+'%</span><span>+ '+usd(ivaAmt)+'</span></div>':'');
       adjTxt='Subtotal: '+usd(sub)+'\n'+(dAmt>0?'Descuento '+fmt(dsc*100,1)+'%: − '+usd(dAmt)+'\n':'')+(ivaAmt>0?'IVA '+fmt(ivp*100,1)+'%: + '+usd(ivaAmt)+'\n':'');
     }
+    var adjC='';
+    if(adjOn){
+      var tc=ini+cuo*n,dif=tc-T;
+      adjC='<div class="line"><span class="mu">Cashea te cobra en total</span><b>'+usd(tc)+'</b></div><div class="line"><span class="mu">Diferencia con el precio de la compra</span><span class="'+(dif>0.005?'bad':'ok')+'">'+(dif<0?'− ':'+ ')+usd(Math.abs(dif))+'</span></div>';
+    }
     lastCalc=T>0?{T:T,TB:TB,r:r,ct:ct,P:P,n:n,cuo:cuo,ini:ini}:null;
     var catCard=T>0?'<div class="card"><strong>📊 En qué se va el dinero</strong>'+catBars(ct,T)+'</div>':'';
     $('out').innerHTML=alertCard+semCard+'<div class="cmp">'+
       '<div class="card"><strong>💵 Pago normal</strong><div class="mu" style="margin-top:6px">Pagas hoy</div><div class="big">'+bs(TB)+'</div><div class="line"><span>En dólares</span><b>'+usd(T)+'</b></div></div>'+
       '<div class="card res"><strong>🟡 Con Cashea</strong><div class="mu" style="margin-top:6px">Pagas hoy ('+fmt(P,0)+'%)</div><div class="big">'+bs(ini*r)+'</div><div class="line"><span>Inicial</span><b>'+usd(ini)+'</b></div><div class="line"><span>'+n+' cuota'+(n>1?'s':'')+' de</span><b>'+usd(cuo)+'</b></div><div class="line"><span></span><b>≈ '+bs(cuo*r)+'</b></div></div></div>'+
       cal+
-      '<div class="card">'+adj+'<div class="line"><span>Total de la compra</span><b>'+usd(T)+' ≈ '+bs(TB)+'</b></div>'+
+      '<div class="card">'+adj+adjC+'<div class="line"><span>Total de la compra</span><b>'+usd(T)+' ≈ '+bs(TB)+'</b></div>'+
       '<div class="line"><span>Difieres con Cashea</span><b>'+usd(rest)+' ≈ '+bs(rest*r)+'</b></div>'+
       '<div class="line"><span class="mu">Tasa BCV usada</span><span class="mu">'+fmt(r,2)+' Bs/$</span></div>'+cupoMsg+
       '<div class="note">Las cuotas están en dólares: en Bs cambian con la tasa BCV del día de cada pago.</div></div>'+catCard;
@@ -741,11 +767,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(!svOk('cc_hist',JSON.stringify(H))){hmsg('No se pudo guardar: el almacenamiento está lleno.');return}
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
     freqUpdate(rec);freqRender();
-    var prevItems=JSON.parse(JSON.stringify(items)),prevShop=getShop();
+    var prevItems=JSON.parse(JSON.stringify(items)),prevShop=getShop(),prevOv=[$('iniOv').value,$('cuoOv').value];
     saveShop(prevShop.filter(function(z){return !z.d}));shopRender();
+    $('iniOv').value='';$('cuoOv').value='';
     items=[blank()];render();calc();$('hPlace').value='';
     toast('✓ Compra guardada: '+usd(rec.u)+(rec.cu?' · '+rec.cu.length+' cuotas':''),function(){
       svOk('cc_hist',JSON.stringify(getHist().filter(function(z){return z.id!==rec.id})));
+      $('iniOv').value=prevOv[0];$('cuoOv').value=prevOv[1];
       items=prevItems;saveShop(prevShop);shopRender();render();calc();histRender();pendRender();showTab('comprar');
     });
     setFirst();histRender();pendRender();showTab('historial');
@@ -832,6 +860,14 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     });
     x.pg=(x.pg||[]).filter(function(q){return q.g!==g});
   }
+  function cuApplyEdit(x,k,ndMs,amt,all){
+    var cur=x.cu.filter(function(c){return c.k===k})[0];if(!cur)return;
+    var delta=ndMs-cur.d,newU=amt>0?amt:cur.u,chg=Math.abs(newU-cur.u)>0.004;
+    x.cu.forEach(function(c){
+      if(c.k===k){c.d=ndMs;c.u=newU;if(cuRem(c)<0.005)c.paid=true}
+      else if(all&&c.k>k&&!c.paid){c.d+=delta;if(chg){c.u=newU;if(cuRem(c)<0.005)c.paid=true}}
+    });
+  }
   /*PURE-END*/
   function cuEdit(id,fn){
     var H=getHist(),snap=null;
@@ -891,16 +927,16 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
           '<div class="'+(dd<0?'bad':dd<=2?'warn':'mu')+'" style="font-size:.85rem">'+ds+' · '+whenTxt(dd)+'</div>'+
           (rem<c.u-0.005?'<div class="mu" style="font-size:.78rem">Cuota '+usd(c.u)+' · abonado '+usd(c.u-rem)+'</div>':'')+'</div>'+
           '<div style="text-align:right"><b>'+usd(rem)+'</b>'+(r?'<div class="mu">'+bs(rem*r)+'</div>':'')+'</div>'+
-          '<button data-fe="'+key+'" aria-label="Cambiar fecha" style="min-height:40px;min-width:40px;padding:0">📅</button><button data-pay="'+key+'" aria-label="Marcar como pagada" style="min-height:40px;min-width:40px;padding:0">✓</button></div>';
+          '<button data-fe="'+key+'" aria-label="Editar fecha y monto" style="min-height:40px;min-width:40px;padding:0">✏️</button><button data-pay="'+key+'" aria-label="Marcar como pagada" style="min-height:40px;min-width:40px;padding:0">✓</button></div>';
         (c.ab||[]).forEach(function(q,i){
           if(q.g)return;
           o+='<div class="mu" style="font-size:.78rem;display:flex;justify-content:space-between;align-items:center"><span>↳ Abono '+new Date(q.ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'})+' · '+usd(q.u)+'</span><button data-abdel="'+key+':'+i+'" aria-label="Quitar abono" style="min-height:28px;min-width:28px;padding:0 6px;color:var(--rd)">✕</button></div>';
         });
         if(pedit&&pedit.id===x.id&&pedit.k===c.k){
           var hasNext=x.cu.some(function(q){return q.k>c.k&&!q.paid});
-          o+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)"><label for="feDate">Fecha de esta cuota</label><input id="feDate" type="date" value="'+ymd(new Date(c.d))+'">'+
-            (hasNext?'<div class="mu" style="font-size:.78rem;margin-top:6px">Si Cashea movió las fechas, usa “Esta y las siguientes”: las demás cuotas se mueven los mismos días.</div><div class="row c2" style="margin-top:8px"><button class="p" data-feok="'+key+'" data-all="1">Esta y las siguientes</button><button data-feok="'+key+'" data-all="0">Solo esta</button></div>':
-              '<div style="margin-top:8px"><button class="p" data-feok="'+key+'" data-all="0" style="width:100%">Guardar fecha</button></div>')+
+          o+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--card)"><div class="row c2"><div><label for="feDate">Fecha</label><input id="feDate" type="date" value="'+ymd(new Date(c.d))+'"></div><div><label for="feAmt">Monto de la cuota ($)</label><input id="feAmt" inputmode="decimal" autocomplete="off" value="'+String(Math.round(c.u*100)/100).replace('.',',')+'"></div></div>'+(rem<c.u-0.005?'<div class="mu" style="font-size:.78rem;margin-top:6px">Ya abonaste '+usd(c.u-rem)+' a esta cuota.</div>':'')+
+            (hasNext?'<div class="mu" style="font-size:.78rem;margin-top:6px">Usa “Esta y las siguientes” si Cashea movió las fechas o cambió el monto: las demás cuotas se mueven los mismos días y, si cambias el monto, también lo toman.</div><div class="row c2" style="margin-top:8px"><button class="p" data-feok="'+key+'" data-all="1">Esta y las siguientes</button><button data-feok="'+key+'" data-all="0">Solo esta</button></div>':
+              '<div style="margin-top:8px"><button class="p" data-feok="'+key+'" data-all="0" style="width:100%">Guardar</button></div>')+
             '<button data-edx="1" style="width:100%;margin-top:8px">Cancelar</button></div>';
         }
         o+='</div>';
@@ -929,13 +965,10 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function doFecha(p,all){
     var v=$('feDate').value;if(!v)return;
     var nd=new Date(v+'T09:00:00');if(isNaN(nd.getTime())){toast('Fecha no válida');return}
-    var snap=cuEdit(p.id,function(x){
-      var cur=x.cu.filter(function(c){return c.k===p.k})[0];if(!cur)return;
-      var delta=nd.getTime()-cur.d;
-      x.cu.forEach(function(c){if(c.k===p.k)c.d=nd.getTime();else if(all&&c.k>p.k&&!c.paid)c.d+=delta});
-    });
+    var amt=num(($('feAmt')||{}).value);
+    var snap=cuEdit(p.id,function(x){cuApplyEdit(x,p.k,nd.getTime(),amt,all)});
     pedit=null;pendRender();histRender();
-    toast(all?'✓ Fechas actualizadas':'✓ Fecha actualizada',function(){cuSet(p.id,snap);pendRender();histRender()});
+    toast(all?'✓ Cuotas actualizadas':'✓ Cuota actualizada',function(){cuSet(p.id,snap);pendRender();histRender()});
   }
   $('abAmt').addEventListener('input',abPreview);
   $('abSel').addEventListener('change',abPreview);
@@ -1122,17 +1155,18 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'comprar',el:function(){return $('adjD')},t:'🏷️ Descuento e IVA',d:'Si la tienda te hace un descuento o los precios no incluyen IVA, ponlo aquí y todos los totales se ajustan solos.'},
     {tab:'comprar',el:function(){return $('bar')},fixed:1,t:'💵 Tu total siempre a la vista',d:'Esta barra te dice cuánto pagas normal y cuánto pagas hoy si usas Cashea, mientras sigues agregando productos.'},
     {tab:'comprar',el:function(){return $('goPay')},t:'Cuando termines',d:'Toca “Ver cómo pagar” para pasar a la pestaña Pagar.'},
-    {tab:'pagar',el:function(){return document.querySelector('#t-pagar .card')},t:'🟡 Tu nivel de Cashea',d:'Elige tu nivel, el % de inicial y las cuotas. Si pones tu cupo, te avisa cuando te pasas. El alza de la tasa sirve para estimar cuánto pagarás en Bs en cada cuota.'},
+    {tab:'pagar',el:function(){return document.querySelector('#t-pagar .card')},t:'🟡 Tu nivel de Cashea',d:'Elige tu nivel, el % de inicial y las cuotas. Si pones tu cupo, te avisa cuando te pasas. El alza de la tasa sirve para estimar cuánto pagarás en Bs en cada cuota. Y si Cashea te cobra montos distintos, ajústalos en “Ajustar a lo que cobra Cashea”.'},
     {tab:'pagar',el:function(){return $('out')},t:'⚖️ Normal vs Cashea',d:'Compara lado a lado lo que pagas hoy. Más abajo: el calendario de cuotas con fechas, en qué categoría se va tu dinero y el total.'},
     {tab:'pagar',el:function(){return $('mix')},t:'💵 Pago mixto y vuelto',d:'Si pagas con dólares y bolívares a la vez, anota cuánto entregas y te dice el vuelto o lo que falta. Incluye un campo opcional para el IGTF.'},
     {tab:'pagar',el:function(){return $('qaCard')},t:'➕ ¿Se te olvidó algo?',d:'Si te acuerdas de algo a última hora, agrégalo aquí mismo con su precio y el total se actualiza al instante, sin volver a la lista.'},
     {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar y cómo pagaste. Si fue con Cashea, la app registra tus cuotas. Después limpia la lista para la próxima.'},
     {tab:'pagar',el:function(){return $('copy').parentNode},t:'📤 Compartir el resumen',d:'Copia el resumen de la compra o mándalo por WhatsApp con un toque.'},
-    {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Cada compra tiene su tarjeta con lo que resta. Arriba eliges la compra y registras un abono, las veces que quieras: se aplica a sus cuotas en orden. Con 📅 cambias la fecha si la de Cashea es otra, y con ✓ marcas una cuota pagada.'},
+    {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Cada compra tiene su tarjeta con lo que resta. Arriba eliges la compra y registras un abono, las veces que quieras: se aplica a sus cuotas en orden. Con ✏️ cambias la fecha y el monto de una cuota si no coinciden con lo que te cobra Cashea, y con ✓ marcas una cuota pagada.'},
     {tab:'historial',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
     {tab:'historial',el:function(){return $('hist')},t:'📈 Historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, con ✏️ reabres una guardada para corregirla, y con el CSV te llevas tus datos.'},
     {tab:'mas',el:function(){return document.querySelector('#t-mas .card')},t:'📁 Listas guardadas',d:'Guarda tu mercado de siempre con un nombre y cárgalo cuando lo necesites.'},
     {tab:'mas',el:function(){return $('bkOut').closest('.card')},t:'💾 Respaldo',d:'Tus datos viven en este teléfono. Descarga un respaldo de vez en cuando y restáuralo si cambias de teléfono o borras los datos.'},
+    {tab:'mas',el:function(){return $('wakeCard')},t:'🔆 Pantalla encendida',d:'Mientras la app está abierta, la pantalla no se apaga: ideal para el súper. Puedes desactivarlo aquí si prefieres ahorrar batería.'},
     {tab:'mas',el:function(){return $('profCard')},t:'👥 Perfiles',d:'Si varias personas usan este teléfono, cada una puede tener su perfil con su propio historial, listas y presupuestos. Cambias de perfil con el botón Usar.'},
     {tab:'mas',el:function(){return $('pinCard')},t:'🔒 Bloqueo con PIN',d:'Pon un PIN de 4 a 6 números para que la app lo pida al abrirla. Cada perfil puede tener el suyo. Y en Apariencia puedes agrandar la letra.'},
     {tab:'comprar',t:'🎉 Listo',d:'Ya conoces la app. Si algo se te olvida, toca el botón ? de arriba o abre Más → Guía de la app.'}
@@ -1628,6 +1662,67 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('qaPrice').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();qaAdd()}});
   $('qaBack').onclick=function(){showTab('comprar')};
 
+  /* ===== Pantalla encendida ===== */
+  /*WK-START*/
+  var WK_MP4="data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANNbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAnd0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHvbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAUABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABmm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAVpzdGJsAAAAunN0c2QAAAAAAAAAAQAAAKphdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMGF2Y0MBQsAK/+EAGGdCwAqmERCbARAAAAMAEAAAAwCg8SJhGAEABWjIQjLIAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAAC9gAAAvYAAAAGHN0dHMAAAAAAAAAAQAAAAoAAAgAAAAAFHN0c3MAAAAAAAAAAQAAAAEAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAoAAAABAAAAPHN0c3oAAAAAAAAAAAAAAAoAAAKcAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAAFHN0Y28AAAAAAAAAAQAAA30AAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC/m1kYXQAAAJ/BgX//3vcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MTYgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEzMSBtZT11bWggc3VibWU9MTAgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0yNCBjaHJvbWFfbWU9MSB0cmVsbGlzPTIgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBzdGl0Y2hhYmxlPTEgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NjAgcmM9Y3JmIG1idHJlZT0xIGNyZj00MC4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAFWWIgh+TFAAEW2+++uuuuuuuuuuuvAAAAAZBmhw/CMAAAAAGQZoqD8IwAAAABkGaOw/CMAAAAAZBmkkD8IwAAAAGQZpZQ/CMAAAABkGaaYPwjAAAAAZBmnnD8IwAAAAGQZqIgLwjAAAABkGamJHwjA==",WK_WEBM="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAALCEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggKs7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYiZq9PZho8r9pyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAvrwgDgibCBQLqBQJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYiZq9PZho8r9mfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVBB+eBAKOqgQAAgPACAJ0BKkAAQAAARwiFhYiFhIgCAgAGcDxCYAqyIPcwAP7/q1CAo5aBAMgA0QEABxDsABgAGFgv9AAIjoAAo5aBAZAA0QEABxDsABgAGFgv9AAIjoAAo5aBAlgA0QEABxDsABgAGFgv9AAIjoAAo5aBAyAA0QEABxDsABgAGFgv9AAIjoAAo5aBA+gA0QEABxDsABgAGFgv9AAIjoAAo5aBBLAA0QEABxDsABgAGFgv9AAIjoAAo5aBBXgA0QEABxAQFGAAYWC/0AAiOgAAo5aBBkAA0QEABxDsABgAGFgv9AAIjoAAo5aBBwgA0QEABxDsABgAGFgv9AAIjoAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw==";
+  var wl=null,wkVideo=null,wkPlaying=false;
+  function wakeOn(){return rawG('cc_wake')!=='0'}
+  function wakeApi(){return !!(navigator.wakeLock&&navigator.wakeLock.request)}
+  function wakeInfo(t,c){var e=$('wakeInfo');if(e){e.className=c||'mu';e.textContent=t}}
+  function wakeStatus(err){
+    var active=(wl&&!wl.released)||wkPlaying;
+    if(!wakeOn())wakeInfo('Desactivada: la pantalla se apagará como siempre.');
+    else if(active)wakeInfo('✅ Activa: la pantalla no se apagará mientras la app esté abierta.','ok');
+    else if(err)wakeInfo('⚠️ No se pudo activar ahora (puede ser el ahorro de batería). Se intentará de nuevo al tocar la pantalla.','warn');
+    else wakeInfo('Se activará en cuanto toques la pantalla.');
+  }
+  function wkVid(){
+    if(wkVideo)return wkVideo;
+    var v=document.createElement('video');
+    v.setAttribute('playsinline','');v.setAttribute('muted','');v.muted=true;v.loop=true;
+    v.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;pointer-events:none';
+    var a=document.createElement('source');a.src=WK_WEBM;a.type='video/webm';
+    var b=document.createElement('source');b.src=WK_MP4;b.type='video/mp4';
+    v.appendChild(a);v.appendChild(b);document.body.appendChild(v);wkVideo=v;return v;
+  }
+  function wakeReq(){
+    if(!wakeOn()||document.visibilityState!=='visible')return;
+    if(wl&&!wl.released)return;
+    if(wakeApi()){
+      navigator.wakeLock.request('screen').then(function(l){
+        wl=l;l.addEventListener('release',function(){wl=null;wakeStatus()});wakeStatus();
+      }).catch(function(e){wl=null;wakeStatus(e||true)});
+    }else if(!wkPlaying){
+      var v=wkVid(),pr=v.play();
+      if(pr&&pr.then)pr.then(function(){wkPlaying=true;wakeStatus()}).catch(function(){wkPlaying=false;wakeStatus(true)});
+      else{wkPlaying=true;wakeStatus()}
+    }
+  }
+  function wakeStop(){
+    try{if(wl){wl.release();wl=null}}catch(e){}
+    try{if(wkVideo){wkVideo.pause();wkPlaying=false}}catch(e){}
+    wakeStatus();
+  }
+  /*WK-END*/
+  function wakeInit(){
+    $('wakeChk').checked=wakeOn();wakeStatus();wakeReq();
+    $('wakeChk').addEventListener('change',function(){
+      try{localStorage.setItem('cc_wake',this.checked?'1':'0')}catch(e){}
+      if(this.checked){wakeReq();toast('🔆 La pantalla se mantendrá encendida')}else{wakeStop();toast('La pantalla se apagará como siempre')}
+    });
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible')wakeReq();
+      else wkPlaying=false;
+    });
+    ['click','touchstart','keydown'].forEach(function(ev){
+      document.addEventListener(ev,function(){if(wakeOn()&&!(wl&&!wl.released)&&!wkPlaying)wakeReq()},{passive:true});
+    });
+  }
+
+  /* ===== Montos reales de Cashea ===== */
+  $('iniOv').oninput=calc;
+  $('cuoOv').oninput=calc;
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1689,7 +1784,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   fillLists();
 
   $('mixIgtf').value=ld('cc_igtf')||'';
-  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();
+  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();wakeInit();
 })();
 </script>
 <script>
@@ -1741,8 +1836,10 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='2.9';
+  var APP_VERSION='3.1';
   var CHANGELOG=[
+    ['3.1','Ajustar la inicial y el precio de cada cuota para que coincidan con lo que cobra Cashea, tanto al calcular como en las cuotas ya guardadas.'],
+    ['3.0','La pantalla ya no se apaga mientras la app está abierta (se puede desactivar en Más).'],
     ['2.9','Agregar productos a última hora desde la pestaña Pagar y reabrir una compra guardada para corregirla.'],
     ['2.8','Las cuotas se agrupan por compra y los abonos se registran a la compra que elijas, las veces que quieras, aplicándose a sus cuotas en orden.'],
     ['2.7','Abonos a las cuotas de Cashea y fechas de cuotas editables (solo una o también las siguientes).'],
