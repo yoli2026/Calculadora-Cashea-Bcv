@@ -319,13 +319,13 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </div>
 
 <div class="card" id="saveCard">
-  <strong>💾 Guardar en el historial</strong>
-  <div class="row c2" style="margin-top:8px">
-    <div><label for="hPlace">Lugar (opcional)</label><input id="hPlace" placeholder="Ej: Plaza, Farmacia" maxlength="30" autocomplete="off"></div>
-    <div><label for="hPay">Pagué</label><select id="hPay"><option value="n">Normal</option><option value="c">Con Cashea</option></select></div>
-  </div>
-  <div id="hFirstWrap" hidden style="margin-top:8px"><label for="hFirst">Fecha de la 1.ª cuota (según tu app de Cashea)</label><input id="hFirst" type="date"></div>
-  <button class="p" id="hSave" style="width:100%;margin-top:10px">Guardar compra y limpiar lista</button>
+  <strong>💾 Guardar la compra</strong>
+  <div style="margin-top:8px"><label for="hPlace">Lugar (opcional)</label><input id="hPlace" placeholder="Ej: Plaza, Farmacia" maxlength="30" autocomplete="off"></div>
+  <input type="hidden" id="hPay" value="n">
+  <div id="hFirstWrap" style="margin-top:8px"><label for="hFirst">Fecha de la 1.ª cuota con Cashea (según tu app)</label><input id="hFirst" type="date"></div>
+  <div id="saveInfo" class="mu" style="margin-top:8px;font-size:.85rem;line-height:1.4"></div>
+  <button class="p" id="hSaveC" style="width:100%;margin-top:10px">🟡 Guardar con Cashea y registrar cuotas</button>
+  <button id="hSave" style="width:100%;margin-top:8px">💾 Guardar como pago normal</button>
   <div class="mu" id="hMsg" style="margin-top:6px;min-height:1.2em"></div>
 </div>
 
@@ -539,7 +539,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       bi='<div class="bar'+(over?' over':'')+'"><i style="width:'+Math.min(f,100)+'%"></i></div><div class="mu">Llevas '+usd(T)+' de '+usd(Bd)+' ('+fmt(f,0)+'%) · '+(over?'<span class="bad">te pasaste por '+usd(T-Bd)+'</span>':'te quedan '+usd(Bd-T))+'</div>';
     }else if(Bd){bi='<div class="mu" style="margin-top:6px">Escribe la tasa BCV para comparar con el presupuesto.</div>'}
     $('budInfo').innerHTML=bi;
-    if(!r){lastCalc=null;mixRender();iniRender(null);lastText='';$('bN').textContent='—';$('bC').textContent='—';
+    if(!r){lastCalc=null;mixRender();iniRender(null);saveInfo();lastText='';$('bN').textContent='—';$('bC').textContent='—';
       $('out').innerHTML='<div class="card"><div class="mu">Escribe la tasa BCV para ver los totales.</div></div>';return}
     var TB=T*r,P=Math.min(Math.max(num(pct.value),0),100),n=parseInt(cu.value)||1;
     var ini=T*P/100,rest=T-ini,cuo=rest/n,g=num(alza.value)/100,cp=num(cupo.value);
@@ -611,7 +611,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       '<div class="line"><span class="mu">Tasa BCV usada</span><span class="mu">'+fmt(r,2)+' Bs/$</span></div>'+cupoMsg+
       '<div class="note">Las cuotas están en dólares: en Bs cambian con la tasa BCV del día de cada pago.</div></div>'+catCard;
     lastText='🛒 Mi compra\n'+(lines.length?lines.join('\n')+'\n':'')+'\nTasa BCV: '+fmt(r,2)+' Bs/$\n'+adjTxt+'Total: '+usd(T)+' ≈ '+bs(TB)+'\n\nCon Cashea ('+fmt(P,0)+'% inicial):\nInicial hoy: '+usd(ini)+' ≈ '+bs(ini*r)+schedTxt+'\nTotal estimado: '+bs(totC)+' (tasa +'+fmt(g*100,1)+'% por quincena)';
-    mixRender();
+    mixRender();saveInfo();
   }
 
   function onField(e){
@@ -805,12 +805,12 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     saveShop(prevShop.filter(function(z){return !z.d}));shopRender();
     $('iniOv').value='';$('cuoOv').value='';
     items=[blank()];render();calc();$('hPlace').value='';
-    toast('✓ Compra guardada: '+usd(rec.u)+(rec.cu?' · '+rec.cu.length+' cuotas':''),function(){
+    toast('✓ Compra guardada: '+usd(rec.u)+(rec.cu?' · '+rec.cu.length+' cuotas registradas en Cuotas':''),function(){
       svOk('cc_hist',JSON.stringify(getHist().filter(function(z){return z.id!==rec.id})));
       $('iniOv').value=prevOv[0];$('cuoOv').value=prevOv[1];
       items=prevItems;saveShop(prevShop);shopRender();render();calc();histRender();pendRender();showTab('comprar');
     });
-    setFirst();histRender();pendRender();showTab('historial');
+    $('hFirst').value='';setFirst();histRender();pendRender();showTab(rec.cu?'cuotas':'historial');
   };
   $('histBody').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
@@ -846,9 +846,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   var lastPaid=null,paidT=0;
   function ymd(d){var p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
   function setFirst(){
-    var c=$('hPay').value==='c';$('hFirstWrap').hidden=!c;
-    if(c&&!$('hFirst').value){var d=new Date();d.setDate(d.getDate()+15);$('hFirst').value=ymd(d)}
-    if(!c)$('hFirst').value='';
+    if(!$('hFirst').value){var d=new Date();d.setDate(d.getDate()+15);$('hFirst').value=ymd(d)}
+    saveInfo();
   }
   $('hPay').onchange=setFirst;
   function pendList(){
@@ -1195,7 +1194,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'pagar',el:function(){return $('out')},t:'⚖️ Normal vs Cashea',d:'Compara lado a lado lo que pagas hoy. Más abajo: el calendario de cuotas con fechas, en qué categoría se va tu dinero y el total.'},
     {tab:'pagar',el:function(){return $('mix')},t:'💵 Pago mixto y vuelto',d:'Si pagas con dólares y bolívares a la vez, anota cuánto entregas y te dice el vuelto o lo que falta. Incluye un campo opcional para el IGTF.'},
     {tab:'pagar',el:function(){return $('qaCard')},t:'➕ ¿Se te olvidó algo?',d:'Si te acuerdas de algo a última hora, agrégalo aquí mismo con su precio y el total se actualiza al instante, sin volver a la lista.'},
-    {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar y cómo pagaste. Si fue con Cashea, la app registra tus cuotas. Después limpia la lista para la próxima.'},
+    {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar. Si pagaste con Cashea, toca “Guardar con Cashea”: la app registra tus cuotas pendientes y te lleva a la pestaña Cuotas. Si fue de contado, usa “Guardar como pago normal”.'},
     {tab:'pagar',el:function(){return $('copy').parentNode},t:'📤 Compartir el resumen',d:'Copia el resumen de la compra o mándalo por WhatsApp con un toque.'},
     {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Cada compra tiene su tarjeta con lo que resta. Arriba eliges la compra y registras un abono, las veces que quieras: se aplica a sus cuotas en orden. Con ✏️ cambias la fecha y el monto de una cuota si no coinciden con lo que te cobra Cashea, y con ✓ marcas una cuota pagada.'},
     {tab:'historial',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
@@ -1937,6 +1936,20 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('iniAmt').addEventListener('input',iniAmtApply);
   $('iniCur').addEventListener('change',iniAmtApply);
 
+  /* ===== Guardar: con Cashea o pago normal ===== */
+  function saveInfo(){
+    var el=$('saveInfo');if(!el)return;
+    if(!lastCalc){el.textContent='';return}
+    if(!(lastCalc.n>0&&lastCalc.cuo>0)){el.textContent='Con esta inicial no quedan cuotas por pagar.';return}
+    var f=$('hFirst').value?new Date($('hFirst').value+'T09:00:00'):null;
+    if(!f||isNaN(f.getTime())){f=new Date();f.setDate(f.getDate()+15)}
+    el.innerHTML='Si pagaste con Cashea, se registrarán <b>'+lastCalc.n+(lastCalc.n>1?' cuotas':' cuota')+' de '+usd(lastCalc.cuo)+'</b>, la primera el <b>'+f.toLocaleDateString('es-VE',{weekday:'short',day:'numeric',month:'short'})+'</b>, y las verás en la pestaña 🟡 Cuotas.';
+  }
+  $('hFirst').addEventListener('change',saveInfo);
+  var _hs=$('hSave').onclick;
+  $('hSave').onclick=function(){$('hPay').value='n';_hs()};
+  $('hSaveC').onclick=function(){$('hPay').value='c';_hs()};
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','historial','mas'];
   function toast(t,undo){
@@ -1998,7 +2011,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   fillLists();
 
   $('mixIgtf').value=ld('cc_igtf')||'';
-  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();wakeInit();alzaApply();rhRender();ppuRows();
+  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();wakeInit();alzaApply();rhRender();ppuRows();setFirst();
 })();
 </script>
 <script>
@@ -2050,8 +2063,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='3.3';
+  var APP_VERSION='3.4';
   var CHANGELOG=[
+    ['3.4','Guardar la compra con dos botones claros (con Cashea o pago normal): al guardar con Cashea se registran las cuotas pendientes y se abre la pestaña Cuotas.'],
     ['3.3','Elegir la inicial al pagar con Cashea: deslizador, botones rápidos o el monto exacto en $ o Bs, con aviso si es menor al mínimo de tu nivel.'],
     ['3.2','Aviso al abrir con las cuotas que vencen, historial de la tasa BCV con alza por quincena calculada sola y comparador de precio por kilo o litro.'],
     ['3.1','Ajustar la inicial y el precio de cada cuota para que coincidan con lo que cobra Cashea, tanto al calcular como en las cuotas ya guardadas.'],
