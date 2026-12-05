@@ -95,6 +95,10 @@ button:disabled{opacity:.45;cursor:default}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
+#fzSeg button{font-size:.78rem}
+.fzm{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.fzm button{min-width:46px;padding:0}
+.fzk .big{font-size:1.15rem}
 .chip.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
 input[type=range]{border:0;background:none;padding:0;min-height:40px;accent-color:var(--ac)}
 .duebar{display:flex;align-items:stretch;border-radius:14px;margin:0 0 12px;overflow:hidden}
@@ -321,6 +325,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 <div class="card" id="saveCard">
   <strong>💾 Guardar la compra</strong>
   <div style="margin-top:8px"><label for="hPlace">Lugar (opcional)</label><input id="hPlace" placeholder="Ej: Plaza, Farmacia" maxlength="30" autocomplete="off"></div>
+  <div style="margin-top:8px"><label for="hAcct">Pagué desde (opcional)</label><select id="hAcct"></select></div>
   <input type="hidden" id="hPay" value="n">
   <div id="hFirstWrap" style="margin-top:8px"><label for="hFirst">Fecha de la 1.ª cuota con Cashea (según tu app)</label><input id="hFirst" type="date"></div>
   <div id="saveInfo" class="mu" style="margin-top:8px;font-size:.85rem;line-height:1.4"></div>
@@ -352,10 +357,16 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 <div class="card" id="pendCard"></div>
 </section>
 
-<section class="tab" id="t-historial" hidden>
+<section class="tab" id="t-finanzas" hidden>
+<div class="seg" id="fzSeg"><button data-fz="resumen" class="on">📊 Resumen</button><button data-fz="mov">🧾 Mov.</button><button data-fz="cuentas">🏦 Cuentas</button><button data-fz="compras">🛒 Compras</button></div>
+<div id="fz-resumen"></div>
+<div id="fz-mov" hidden></div>
+<div id="fz-cuentas" hidden></div>
+<div id="fz-compras" hidden>
 <div class="card" id="cbCard"><strong>🎯 Presupuesto del mes por categoría</strong><div id="cbBody"></div></div>
 
 <div class="card" id="hist"><strong>📈 Historial de compras</strong><div id="histBody"></div></div>
+</div>
 </section>
 
 <section class="tab" id="t-mas" hidden>
@@ -448,7 +459,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <button data-tab="comprar" class="on" aria-current="page"><i>🛒</i>Comprar</button>
   <button data-tab="pagar"><i>💳</i>Pagar</button>
   <button data-tab="cuotas"><i>🟡</i>Cuotas<em id="nBdg" class="bdg" hidden></em></button>
-  <button data-tab="historial"><i>📈</i>Historial</button>
+  <button data-tab="finanzas"><i>💰</i>Finanzas</button>
   <button data-tab="mas"><i>⚙️</i>Más</button>
 </nav>
 
@@ -789,7 +800,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   $('hSave').onclick=function(){
     if(!lastCalc||lastCalc.T<=0){hmsg('Agrega productos y la tasa BCV primero.');return}
-    var rec={id:Date.now(),ts:Date.now(),u:lastCalc.T,b:lastCalc.TB,r:lastCalc.r,m:$('hPay').value,p:lastCalc.P,st:$('hPlace').value.trim(),ct:lastCalc.ct,
+    var rec={id:Date.now(),ts:Date.now(),u:lastCalc.T,b:lastCalc.TB,r:lastCalc.r,m:$('hPay').value,p:lastCalc.P,st:$('hPlace').value.trim(),ac:$('hAcct').value||null,ct:lastCalc.ct,
       it:items.filter(function(it){return num(it.p)}).map(function(it){return {n:it.n,p:it.p,q:it.q,c:it.c,k:it.k||'otros'}})};
     if(rec.m==='c'&&lastCalc.n>0&&lastCalc.cuo>0){
       var f0=$('hFirst').value?new Date($('hFirst').value+'T09:00:00'):null,base;
@@ -822,7 +833,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       var prevI=JSON.parse(JSON.stringify(items));
       svOk('cc_hist',JSON.stringify(H5.filter(function(z){return z.id!==hid})));
       items=JSON.parse(JSON.stringify(r5.it));if(!items.length)items=[blank()];
-      $('hPlace').value=r5.st||'';$('hPay').value=r5.m||'n';setFirst();
+      $('hPlace').value=r5.st||'';$('hPay').value=r5.m||'n';$('hAcct').value=r5.ac||'';setFirst();
       render();calc();histRender();pendRender();showTab('comprar');
       toast('✏️ Compra reabierta: corrígela y vuelve a guardarla',function(){
         var H6=getHist();H6.push(r5);svOk('cc_hist',JSON.stringify(H6));
@@ -982,7 +993,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   function markPaid(id,k,val){
     var H=getHist();
-    H.forEach(function(x){if(x.id===id)(x.cu||[]).forEach(function(c){if(c.k===k)c.paid=val})});
+    H.forEach(function(x){if(x.id===id)(x.cu||[]).forEach(function(c){if(c.k===k){c.paid=val;if(val)c.pdt=Date.now();else delete c.pdt}})});
     svOk('cc_hist',JSON.stringify(H));
   }
   function doAbono(){
@@ -1122,7 +1133,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('mixBase').onchange=mixRender;
 
   /* ===== Respaldo y restauración ===== */
-  var BK_KEYS=['cc_hist','cc_lists','cc_catmap','cc_freq','cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop','cc_cbud'];
+  var BK_KEYS=['cc_hist','cc_lists','cc_catmap','cc_freq','cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop','cc_cbud','cc_fz','cc_fzmode'];
   function bkInfo(){
     var t=parseInt(ld('cc_lastbk'))||0,n=getHist().length,el=$('bkInfo'),old=t&&Date.now()-t>14*864e5;
     el.className=(n&&(!t||old))?'warn':'mu';
@@ -1157,7 +1168,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       for(var n2 in fi){if(!fc[n2]||(fi[n2].ts||0)>(fc[n2].ts||0))fc[n2]=fi[n2]}
       svOk('cc_freq',JSON.stringify(fc));
     }
-    ['cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop','cc_cbud'].forEach(function(k){if(typeof d[k]==='string')svOk(k,d[k])});
+    ['cc_lvl','cc_pct','cc_cupo','cc_alza','cc_bud','cc_igtf','cc_disc','cc_iva','cc_shop','cc_cbud','cc_fz','cc_fzmode'].forEach(function(k){if(typeof d[k]==='string')svOk(k,d[k])});
   }
   $('bkIn').onclick=function(){$('bkFile').click()};
   $('bkFile').onchange=function(){
@@ -1197,8 +1208,11 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'pagar',el:function(){return $('saveCard')},t:'💾 Guardar la compra',d:'Al terminar, guarda la compra con el lugar. Si pagaste con Cashea, toca “Guardar con Cashea”: la app registra tus cuotas pendientes y te lleva a la pestaña Cuotas. Si fue de contado, usa “Guardar como pago normal”.'},
     {tab:'pagar',el:function(){return $('copy').parentNode},t:'📤 Compartir el resumen',d:'Copia el resumen de la compra o mándalo por WhatsApp con un toque.'},
     {tab:'cuotas',el:function(){return $('pendCard')},t:'🟡 Cuotas pendientes',d:'Aquí ves lo que debes a Cashea y cuándo vence cada cuota. Cada compra tiene su tarjeta con lo que resta. Arriba eliges la compra y registras un abono, las veces que quieras: se aplica a sus cuotas en orden. Con ✏️ cambias la fecha y el monto de una cuota si no coinciden con lo que te cobra Cashea, y con ✓ marcas una cuota pagada.'},
-    {tab:'historial',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
-    {tab:'historial',el:function(){return $('hist')},t:'📈 Historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, con ✏️ reabres una guardada para corregirla, y con el CSV te llevas tus datos.'},
+    {tab:'finanzas',sub:'resumen',el:function(){return $('fzSeg')},t:'💰 Finanzas',d:'Tu control de gastos personal. Resumen del mes, movimientos (gastos e ingresos), cuentas con sus saldos y tus compras. Las compras que guardas en Comprar entran solas como gastos.'},
+    {tab:'finanzas',sub:'mov',el:function(){return $('fz-mov')},t:'🧾 Movimientos',d:'Anota cualquier gasto o ingreso: monto, cuenta, categoría y fecha. La app guarda la tasa del día para que tus totales en $ y en Bs sean siempre correctos.'},
+    {tab:'finanzas',sub:'cuentas',el:function(){return $('fz-cuentas')},t:'🏦 Cuentas',d:'Crea tus cuentas (efectivo en $, efectivo en Bs, banco…) con su saldo y registra los cambios de divisas con la tasa real que usaste.'},
+    {tab:'finanzas',sub:'compras',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
+    {tab:'finanzas',sub:'compras',el:function(){return $('hist')},t:'🛒 Compras: historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, con ✏️ reabres una guardada para corregirla, y con el CSV te llevas tus datos.'},
     {tab:'mas',el:function(){return document.querySelector('#t-mas .card')},t:'📁 Listas guardadas',d:'Guarda tu mercado de siempre con un nombre y cárgalo cuando lo necesites.'},
     {tab:'mas',el:function(){return $('bkOut').closest('.card')},t:'💾 Respaldo',d:'Tus datos viven en este teléfono. Descarga un respaldo de vez en cuando y restáuralo si cambias de teléfono o borras los datos.'},
     {tab:'mas',el:function(){return $('rhCard')},t:'📈 Historial de la tasa',d:'La app guarda la tasa oficial cada día que la abres con internet. Con ese historial muestra cómo ha subido y calcula sola el alza por quincena para estimar tus cuotas en Bs.'},
@@ -1231,6 +1245,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function tourShow(){
     var st=TSTEPS[tcur];
     if(st.tab)showTab(st.tab);
+    if(st.sub)fzSub(st.sub);
     tourCard();
     setTimeout(function(){tourPlace(true)},60);
     setTimeout(function(){tourPlace(false)},420);
@@ -1950,8 +1965,306 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   $('hSave').onclick=function(){$('hPay').value='n';_hs()};
   $('hSaveC').onclick=function(){$('hPay').value='c';_hs()};
 
+  /* ===== Finanzas ===== */
+  /*FZ-START*/
+  var FCATS=[['comida','🍎 Comida'],['hogar','🏠 Hogar'],['transporte','🚌 Transporte'],['servicios','💡 Servicios'],['salud','💊 Salud'],['educacion','📚 Educación'],['ocio','🎉 Ocio'],['ropa','👕 Ropa'],['deudas','💳 Deudas'],['otros','📦 Otros']];
+  var ICATS=[['sueldo','💼 Sueldo'],['extra','✨ Ingreso extra'],['remesa','💸 Remesa'],['otros','📦 Otros ingresos']];
+  var CMAP={comida:'comida',bebidas:'comida',limpieza:'hogar',higiene:'hogar',hogar:'hogar',farmacia:'salud',mascotas:'otros',otros:'otros'};
+  function fLabel(k,list){for(var i=0;i<list.length;i++)if(list[i][0]===k)return list[i][1];return '📦 Otros'}
+  function inMonth(ts,y,m){var d=new Date(ts);return d.getFullYear()===y&&d.getMonth()===m}
+  function shortDate(ts){return new Date(ts).toLocaleDateString('es-VE',{day:'numeric',month:'short'})}
+  function buyFlows(H,mode){
+    var out=[];
+    H.forEach(function(x){
+      var tot=x.u||0,who=x.st||'Compra';
+      function mk(ts,u,src,label){
+        var ct={};
+        if(tot>0)for(var k in x.ct){var f=CMAP[k]||'otros';ct[f]=(ct[f]||0)+x.ct[k]*(u/tot)}
+        out.push({ts:ts,u:u,ct:ct,src:src,ref:x.id,label:label,ac:x.ac||null,r:x.r||0});
+      }
+      if(mode==='compra'||!x.cu||!x.cu.length){mk(x.ts,tot,'compra','🛒 '+who);return}
+      var fin=0;x.cu.forEach(function(c){fin+=c.u});
+      var ini=Math.max(0,tot-fin);
+      if(ini>0.004)mk(x.ts,ini,'inicial','🛒 Inicial · '+who);
+      x.cu.forEach(function(c){
+        var abS=0;
+        (c.ab||[]).forEach(function(q){abS+=q.u;if(q.u>0)mk(q.ts,q.u,'abono','🟡 Abono · '+who)});
+        if(c.paid){var rem=c.u-abS;if(rem>0.004)mk(c.pdt||c.d,rem,'cuota','🟡 Cuota '+c.k+'/'+x.cu.length+' · '+who)}
+      });
+    });
+    return out;
+  }
+  function fzMonthData(F,H,y,m,mode){
+    var ing=0,gas=0,cats={},rows=[];
+    F.mov.forEach(function(mv){
+      if(!inMonth(mv.ts,y,m))return;
+      if(mv.t==='i'){ing+=mv.u;rows.push({k:'m',ts:mv.ts,mv:mv})}
+      else if(mv.t==='g'){gas+=mv.u;var c=mv.cat||'otros';cats[c]=(cats[c]||0)+mv.u;rows.push({k:'m',ts:mv.ts,mv:mv})}
+      else if(mv.t==='x')rows.push({k:'m',ts:mv.ts,mv:mv});
+    });
+    buyFlows(H,mode).forEach(function(f){
+      if(!inMonth(f.ts,y,m))return;
+      gas+=f.u;for(var k in f.ct)cats[k]=(cats[k]||0)+f.ct[k];
+      rows.push({k:'f',ts:f.ts,f:f});
+    });
+    rows.sort(function(a,b){return b.ts-a.ts});
+    return {ing:ing,gas:gas,cats:cats,rows:rows};
+  }
+  function fzBalCalc(F,flows,r){
+    var bal={};
+    F.accts.forEach(function(a){bal[a.id]=a.ini||0});
+    F.mov.forEach(function(m){
+      if(m.t==='g'){if(bal[m.acc]!=null)bal[m.acc]-=m.a}
+      else if(m.t==='i'){if(bal[m.acc]!=null)bal[m.acc]+=m.a}
+      else if(m.t==='x'){if(bal[m.from]!=null)bal[m.from]-=m.a;if(bal[m.to]!=null)bal[m.to]+=m.b}
+    });
+    flows.forEach(function(f){
+      if(!f.ac||bal[f.ac]==null)return;
+      var a=F.accts.filter(function(z){return z.id===f.ac})[0];
+      bal[f.ac]-=a.cur==='USD'?f.u:f.u*(f.r||r||0);
+    });
+    return bal;
+  }
+  function fzTotalUsd(F,bal,r){var u=0;F.accts.forEach(function(a){u+=a.cur==='USD'?bal[a.id]:(r?bal[a.id]/r:0)});return u}
+  function fzProj(spent,day,dim,bud){
+    var avg=day>0?spent/day:0;
+    return {avg:avg,proj:avg*dim,left:bud>0?bud-spent:null,perDay:(bud>0&&dim-day+1>0)?Math.max(0,(bud-spent)/(dim-day+1)):null};
+  }
+  /*FZ-END*/
+  var fzCur='resumen',fzMode=(ld('cc_fzmode')==='compra')?'compra':'flujo',fzY=new Date().getFullYear(),fzM=new Date().getMonth(),mvType='g',fzFilter='all',acEdit=null;
+  function getFZ(){
+    var F=null;try{F=JSON.parse(ld('cc_fz'))}catch(e){}
+    if(!F||typeof F!=='object'||Array.isArray(F))F={};
+    if(!Array.isArray(F.accts)||!F.accts.length)F.accts=[{id:'a1',n:'Efectivo $',cur:'USD',ini:0},{id:'a2',n:'Efectivo Bs',cur:'VES',ini:0}];
+    if(!Array.isArray(F.mov))F.mov=[];
+    if(!(F.bud>=0))F.bud=0;
+    return F;
+  }
+  function saveFZ(F){return svOk('cc_fz',JSON.stringify(F))}
+  function acctById(F,id){return F.accts.filter(function(a){return a.id===id})[0]||null}
+  function acctFill(){
+    var sel=$('hAcct');if(!sel)return;
+    var F=getFZ(),cur=sel.value||ld('cc_lastac')||'';
+    sel.innerHTML='<option value="">Sin cuenta (no afecta saldos)</option>'+F.accts.map(function(a){return '<option value="'+a.id+'">'+esc(a.n)+'</option>'}).join('');
+    sel.value=acctById(F,cur)?cur:'';
+  }
+  $('hSave').addEventListener('click',function(){sv('cc_lastac',$('hAcct').value||'')});
+  $('hSaveC').addEventListener('click',function(){sv('cc_lastac',$('hAcct').value||'')});
+  function fzMonthBar(){
+    var lbl=new Date(fzY,fzM,1).toLocaleDateString('es-VE',{month:'long',year:'numeric'});
+    return '<div class="fzm"><button data-fm="-1" aria-label="Mes anterior">◀</button><b style="text-transform:capitalize">'+esc(lbl)+'</b><button data-fm="1" aria-label="Mes siguiente">▶</button></div>';
+  }
+  function money(u,r){return '<b>'+usd(u)+'</b>'+(r?'<div class="mu" style="font-size:.78rem">≈ '+bs(u*r)+'</div>':'')}
+  function fzBars(map,total){
+    var o='';
+    Object.keys(map).sort(function(a,b){return map[b]-map[a]}).forEach(function(k){
+      if(!(map[k]>0.004))return;var pc=total>0?map[k]/total*100:0;
+      o+='<div style="margin-top:10px"><div class="line" style="border:0;padding:0"><span>'+fLabel(k,FCATS)+'</span><b>'+usd(map[k])+' · '+fmt(pc,0)+'%</b></div><div class="bar" style="margin:4px 0 0"><i style="width:'+pc.toFixed(1)+'%"></i></div></div>';
+    });
+    return o;
+  }
+  function dualBars(data){
+    var W=320,HH=150,top=18,bot=24,padX=6,gap=10,n=data.length,mx=0.01;
+    data.forEach(function(d){mx=Math.max(mx,d.a,d.b)});
+    var gw=(W-padX*2-gap*(n-1))/n,bw=(gw-3)/2,ch=HH-top-bot;
+    var o='<svg viewBox="0 0 '+W+' '+HH+'" width="100%" role="img" aria-label="Ingresos y gastos por mes" style="display:block"><line x1="'+padX+'" y1="'+(HH-bot)+'" x2="'+(W-padX)+'" y2="'+(HH-bot)+'" style="stroke:var(--bd)"/>';
+    data.forEach(function(d,i){
+      var x=padX+i*(gw+gap),ha=d.a>0?Math.max(3,d.a/mx*ch):0,hb=d.b>0?Math.max(3,d.b/mx*ch):0;
+      if(ha)o+='<rect x="'+x.toFixed(1)+'" y="'+(HH-bot-ha).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+ha.toFixed(1)+'" rx="4" style="fill:var(--ac);opacity:'+(d.cur?1:.55)+'"/>';
+      if(hb)o+='<rect x="'+(x+bw+3).toFixed(1)+'" y="'+(HH-bot-hb).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hb.toFixed(1)+'" rx="4" style="fill:var(--rd);opacity:'+(d.cur?1:.55)+'"/>';
+      o+='<text x="'+(x+gw/2).toFixed(1)+'" y="'+(HH-8)+'" text-anchor="middle" font-size="11" style="fill:var(--mu);font-weight:'+(d.cur?700:400)+'">'+esc(d.l)+'</text>';
+    });
+    return o+'</svg>';
+  }
+  function fzResumen(){
+    var F=getFZ(),H=getHist(),r=num(rate.value),d=fzMonthData(F,H,fzY,fzM,fzMode);
+    var py=fzM===0?fzY-1:fzY,pm=fzM===0?11:fzM-1,pd=fzMonthData(F,H,py,pm,fzMode);
+    var now=new Date(),isCur=now.getFullYear()===fzY&&now.getMonth()===fzM,dim=new Date(fzY,fzM+1,0).getDate(),day=isCur?now.getDate():dim;
+    var bal=fzBalCalc(F,buyFlows(H,'flujo'),r),tot=fzTotalUsd(F,bal,r),net=d.ing-d.gas,pr=fzProj(d.gas,day,dim,F.bud||0);
+    var pend=0;pendList().forEach(function(z){pend+=cuRem(z.c)});
+    var o=fzMonthBar();
+    o+='<div class="cmp fzk"><div class="card"><div class="mu">Ingresos</div><div class="big ok">'+usd(d.ing)+'</div>'+(r?'<div class="mu" style="font-size:.78rem">≈ '+bs(d.ing*r)+'</div>':'')+'</div>'+
+      '<div class="card"><div class="mu">Gastos</div><div class="big" style="color:var(--rd)">'+usd(d.gas)+'</div>'+(r?'<div class="mu" style="font-size:.78rem">≈ '+bs(d.gas*r)+'</div>':'')+'</div></div>';
+    o+='<div class="cmp fzk"><div class="card"><div class="mu">Balance del mes</div><div class="big" style="color:'+(net>=0?'var(--ac)':'var(--rd)')+'">'+(net<0?'− ':'')+usd(Math.abs(net))+'</div></div>'+
+      '<div class="card"><div class="mu">Ahorro</div><div class="big">'+(d.ing>0?fmt(net/d.ing*100,0)+'%':'—')+'</div><div class="mu" style="font-size:.78rem">'+(d.ing>0?'de tus ingresos':'registra un ingreso')+'</div></div></div>';
+    o+='<div class="chips" style="margin-bottom:12px"><button class="chip'+(fzMode==='flujo'?' on':'')+'" data-fmode="flujo">Cuando pago</button><button class="chip'+(fzMode==='compra'?' on':'')+'" data-fmode="compra">Cuando compro</button></div>'+
+      '<div class="mu" style="font-size:.78rem;margin:-6px 0 12px">'+(fzMode==='flujo'?'Las compras con Cashea cuentan cuando pagas la inicial y cada cuota.':'Las compras con Cashea cuentan completas el día que compras.')+'</div>';
+    o+='<div class="chips" style="margin-bottom:12px"><button class="chip" data-qa="g">➕ Gasto</button><button class="chip" data-qa="i">➕ Ingreso</button><button class="chip" data-qa="x">🔁 Cambio</button></div>';
+    var cmpTxt='';
+    if(pd.gas>0){var dp=(d.gas-pd.gas)/pd.gas*100;cmpTxt='<div class="mu" style="margin-top:6px">'+(dp>=0?'▲ ':'▼ ')+fmt(Math.abs(dp),0)+'% '+(dp>=0?'más':'menos')+' que el mes anterior ('+usd(pd.gas)+')</div>'}
+    o+='<div class="card"><strong>📈 Ingresos y gastos</strong><div style="margin-top:8px">'+(function(){
+      var ser=[];
+      for(var i=5;i>=0;i--){var mm=fzM-i,yy=fzY;while(mm<0){mm+=12;yy--}var q=fzMonthData(F,H,yy,mm,fzMode);ser.push({l:new Date(yy,mm,1).toLocaleDateString('es-VE',{month:'short'}).replace('.',''),a:q.ing,b:q.gas,cur:i===0})}
+      return dualBars(ser);
+    })()+'</div><div class="mu" style="font-size:.78rem;margin-top:4px"><span class="ok">■</span> Ingresos &nbsp; <span class="bad">■</span> Gastos (en $)</div>'+cmpTxt+'</div>';
+    o+='<div class="card"><strong>🎯 Presupuesto y ritmo</strong>'+
+      '<div style="display:flex;gap:8px;margin-top:8px"><input id="fzBud" inputmode="decimal" autocomplete="off" placeholder="Presupuesto total del mes ($)" value="'+(F.bud?String(F.bud).replace('.',','):'')+'" style="min-width:0;flex:1"><button class="p" id="fzBudSave" style="flex:none">Guardar</button></div>';
+    if(isCur){
+      o+='<div class="line"><span>Llevas gastado</span><b>'+usd(d.gas)+'</b></div><div class="line"><span>Promedio por día</span><b>'+usd(pr.avg)+'</b></div><div class="line"><span>A este ritmo cerrarías en</span><b>'+usd(pr.proj)+'</b></div>';
+      if(pr.left!=null)o+='<div class="line"><span>Te quedan del presupuesto</span><b class="'+(pr.left<0?'bad':'ok')+'">'+(pr.left<0?'− ':'')+usd(Math.abs(pr.left))+'</b></div><div class="line"><span>Puedes gastar por día</span><b>'+usd(pr.perDay)+'</b></div>';
+    }else{
+      o+='<div class="line"><span>Gastado en el mes</span><b>'+usd(d.gas)+'</b></div>'+(F.bud>0?'<div class="line"><span>Presupuesto</span><b class="'+(d.gas>F.bud?'bad':'ok')+'">'+usd(F.bud)+'</b></div>':'');
+    }
+    o+='</div>';
+    o+='<div class="card"><strong>🧾 Dónde se fue tu dinero</strong>'+(d.gas>0?fzBars(d.cats,d.gas):'<div class="mu" style="margin-top:6px">Aún no hay gastos este mes.</div>')+'</div>';
+    o+='<div class="card"><strong>🏦 Tu dinero hoy</strong><div class="big" style="margin-top:6px">'+usd(tot)+'</div>'+(r?'<div class="mu">≈ '+bs(tot*r)+' en tus cuentas</div>':'')+
+      (pend>0?'<div class="line" style="margin-top:8px"><span>🟡 Cuotas de Cashea por pagar</span><b>'+usd(pend)+'</b></div>':'')+'</div>';
+    $('fz-resumen').innerHTML=o;
+  }
+  function mvCatOpts(t){return (t==='i'?ICATS:FCATS).map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')}
+  function mvCurInfo(){
+    var F=getFZ(),a=acctById(F,($('mvAcc')||{}).value),el=$('mvCurInfo');if(!el)return;
+    el.textContent=a?'Monto en '+(a.cur==='USD'?'dólares ($)':'bolívares (Bs)')+', la moneda de esta cuenta.':'';
+  }
+  function fzMov(){
+    var F=getFZ(),H=getHist(),r=num(rate.value),d=fzMonthData(F,H,fzY,fzM,fzMode),o=fzMonthBar();
+    var td=new Date(),tdv=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
+    o+='<div class="card"><strong>➕ Nuevo movimiento</strong>'+
+      '<div class="seg" id="mvTypeSeg"><button data-mt="g"'+(mvType==='g'?' class="on"':'')+'>Gasto</button><button data-mt="i"'+(mvType==='i'?' class="on"':'')+'>Ingreso</button></div>'+
+      '<div class="row c2"><div><label for="mvAmt">Monto</label><input id="mvAmt" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="mvAcc">Cuenta</label><select id="mvAcc">'+F.accts.map(function(a){return '<option value="'+a.id+'">'+esc(a.n)+'</option>'}).join('')+'</select></div></div>'+
+      '<div class="mu" id="mvCurInfo" style="font-size:.78rem;margin-top:4px"></div>'+
+      '<div class="row c2" style="margin-top:8px"><div><label for="mvCat">Categoría</label><select id="mvCat">'+mvCatOpts(mvType)+'</select></div><div><label for="mvDate">Fecha</label><input id="mvDate" type="date" value="'+tdv+'"></div></div>'+
+      '<div style="margin-top:8px"><label for="mvNote">Nota (opcional)</label><input id="mvNote" maxlength="40" autocomplete="off" placeholder="Ej: gasolina, pago de internet…"></div>'+
+      '<button class="p" id="mvAdd" style="width:100%;margin-top:10px">Registrar</button></div>';
+    var fl=[['all','Todos'],['g','Gastos'],['i','Ingresos'],['x','Cambios']];
+    o+='<div class="chips" style="margin-bottom:8px">'+fl.map(function(f){return '<button class="chip'+(fzFilter===f[0]?' on':'')+'" data-mf="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>';
+    var rows=d.rows.filter(function(x){
+      if(fzFilter==='all')return true;
+      if(x.k==='f')return fzFilter==='g';
+      return x.mv.t===fzFilter;
+    });
+    if(!rows.length)o+='<div class="card"><div class="mu">No hay movimientos en este mes con este filtro.</div></div>';
+    else{
+      o+='<div class="card">';
+      rows.forEach(function(x){
+        if(x.k==='f'){
+          o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+esc(x.f.label)+'</b><div class="mu" style="font-size:.78rem">'+shortDate(x.ts)+' · desde Compras y Cuotas</div></div><div style="text-align:right"><b class="bad">− '+usd(x.f.u)+'</b>'+(r?'<div class="mu" style="font-size:.78rem">≈ '+bs(x.f.u*r)+'</div>':'')+'</div></div>';
+          return;
+        }
+        var m=x.mv,a=acctById(F,m.acc);
+        if(m.t==='x'){
+          var fa=acctById(F,m.from),ta=acctById(F,m.to);
+          o+='<div class="hrow"><div style="flex:1;min-width:0"><b>🔁 '+esc(fa?fa.n:'?')+' → '+esc(ta?ta.n:'?')+'</b><div class="mu" style="font-size:.78rem">'+shortDate(m.ts)+(m.n?' · '+esc(m.n):'')+(m.r?' · tasa '+fmt(m.r,2):'')+'</div></div><div style="text-align:right"><b>'+(fa&&fa.cur==='USD'?usd(m.a):bs(m.a))+'</b><div class="mu" style="font-size:.78rem">→ '+(ta&&ta.cur==='USD'?usd(m.b):bs(m.b))+'</div></div><button data-mvdel="'+m.id+'" aria-label="Eliminar" style="min-width:40px;padding:0;color:var(--rd)">✕</button></div>';
+          return;
+        }
+        var cl=fLabel(m.cat,m.t==='i'?ICATS:FCATS),main=m.c==='USD'?usd(m.a):bs(m.a),alt=m.c==='USD'?(m.r?'≈ '+bs(m.u*m.r):''):'≈ '+usd(m.u);
+        o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+cl+'</b><div class="mu" style="font-size:.78rem">'+shortDate(m.ts)+' · '+esc(a?a.n:'—')+(m.n?' · '+esc(m.n):'')+'</div></div><div style="text-align:right"><b class="'+(m.t==='i'?'ok':'bad')+'">'+(m.t==='i'?'+ ':'− ')+main+'</b><div class="mu" style="font-size:.78rem">'+alt+'</div></div><button data-mvdel="'+m.id+'" aria-label="Eliminar" style="min-width:40px;padding:0;color:var(--rd)">✕</button></div>';
+      });
+      o+='</div>';
+    }
+    $('fz-mov').innerHTML=o;mvCurInfo();
+  }
+  function mvAdd(){
+    var F=getFZ(),acc=acctById(F,$('mvAcc').value),a=num($('mvAmt').value),r=num(rate.value);
+    if(!(a>0)){toast('Escribe el monto');return}
+    if(!acc){toast('Elige una cuenta');return}
+    if(acc.cur==='VES'&&!r){toast('Escribe la tasa BCV para usar bolívares');return}
+    var dv=$('mvDate').value,dt=dv?new Date(dv+'T12:00:00'):new Date();
+    var mv={id:Date.now()*1000+Math.floor(Math.random()*1000),ts:dt.getTime(),t:mvType,acc:acc.id,a:a,c:acc.cur,cat:$('mvCat').value,n:$('mvNote').value.trim().slice(0,40),r:r||0,u:acc.cur==='USD'?a:a/r};
+    F.mov.push(mv);saveFZ(F);
+    var d2=new Date(mv.ts);fzY=d2.getFullYear();fzM=d2.getMonth();
+    fzRender();
+    toast((mvType==='i'?'✓ Ingreso':'✓ Gasto')+' registrado: '+(acc.cur==='USD'?usd(a):bs(a)),function(){var G=getFZ();G.mov=G.mov.filter(function(z){return z.id!==mv.id});saveFZ(G);fzRender()});
+  }
+  function mvDel(id){
+    var F=getFZ(),mv=F.mov.filter(function(m){return m.id===id})[0];if(!mv)return;
+    F.mov=F.mov.filter(function(m){return m.id!==id});saveFZ(F);fzRender();
+    toast('Movimiento eliminado',function(){var G=getFZ();G.mov.push(mv);saveFZ(G);fzRender()});
+  }
+  function acctUsed(id){var F=getFZ();return F.mov.some(function(m){return m.acc===id||m.from===id||m.to===id})||getHist().some(function(x){return x.ac===id})}
+  function exHint(){
+    var F=getFZ(),f=acctById(F,($('exFrom')||{}).value),t=acctById(F,($('exTo')||{}).value),el=$('exRate');if(!el)return;
+    var a=num($('exOut').value),b=num($('exIn').value);
+    if(!f||!t||f.id===t.id){el.textContent='';return}
+    if(f.cur===t.cur){el.textContent='Misma moneda: es una transferencia entre cuentas.';return}
+    if(a>0&&b>0){var ves=f.cur==='VES'?a:b,u=f.cur==='USD'?a:b;el.innerHTML='Tasa de este cambio: <b>Bs '+fmt(ves/u,2)+' por $</b>'}
+    else el.textContent='Escribe cuánto sale y cuánto entra; la tasa se calcula sola.';
+  }
+  function fzCuentas(){
+    var F=getFZ(),H=getHist(),r=num(rate.value),bal=fzBalCalc(F,buyFlows(H,'flujo'),r),tot=fzTotalUsd(F,bal,r);
+    var o='<div class="card"><strong>🏦 Tu dinero hoy</strong><div class="big" style="margin-top:6px">'+usd(tot)+'</div>'+(r?'<div class="mu">≈ '+bs(tot*r)+'</div>':'<div class="mu">Escribe la tasa BCV para ver el total en Bs.</div>')+'</div>';
+    o+='<div class="card"><strong>Cuentas</strong>';
+    F.accts.forEach(function(a){
+      var b=bal[a.id],ed=acEdit===a.id,main=a.cur==='USD'?usd(b):bs(b),alt=r?(a.cur==='USD'?'≈ '+bs(b*r):'≈ '+usd(b/r)):'';
+      o+='<div class="hrow"><div style="flex:1;min-width:0">'+(ed?'<input data-acn="'+a.id+'" value="'+esc(a.n)+'" maxlength="24" style="min-height:40px">':'<b>'+esc(a.n)+'</b><div class="mu" style="font-size:.78rem">'+(a.cur==='USD'?'Dólares':'Bolívares')+'</div>')+'</div>'+
+        (ed?'<button class="p" data-acok="'+a.id+'">OK</button>':'<div style="text-align:right"><b class="'+(b<0?'bad':'')+'">'+main+'</b><div class="mu" style="font-size:.78rem">'+alt+'</div></div><button data-acedit="'+a.id+'" aria-label="Cambiar nombre" style="min-width:40px;padding:0">✏️</button><button data-acdel="'+a.id+'" aria-label="Eliminar cuenta" style="min-width:40px;padding:0;color:var(--rd)">🗑</button>')+'</div>';
+    });
+    o+='</div>';
+    var opts=F.accts.map(function(a){return '<option value="'+a.id+'">'+esc(a.n)+'</option>'}).join('');
+    o+='<div class="card" id="exCard"><strong>🔁 Cambio de divisas o transferencia</strong>'+
+      '<div class="mu" style="margin:2px 0 8px">Ej: sacas $50 de “Efectivo $” y recibes Bs 48.000 en “Efectivo Bs”.</div>'+
+      '<div class="row c2"><div><label for="exFrom">Sale de</label><select id="exFrom">'+opts+'</select></div><div><label for="exTo">Entra a</label><select id="exTo">'+opts+'</select></div></div>'+
+      '<div class="row c2" style="margin-top:8px"><div><label for="exOut">Monto que sale</label><input id="exOut" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="exIn">Monto que entra</label><input id="exIn" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>'+
+      '<div class="mu" id="exRate" style="font-size:.85rem;margin-top:6px"></div>'+
+      '<button class="p" id="exAdd" style="width:100%;margin-top:10px">Registrar cambio</button></div>';
+    o+='<div class="card"><strong>➕ Nueva cuenta</strong><div class="row c2" style="margin-top:8px"><div><label for="acName">Nombre</label><input id="acName" maxlength="24" autocomplete="off" placeholder="Ej: Banco, Zelle"></div><div><label for="acCur">Moneda</label><select id="acCur"><option value="VES">Bolívares</option><option value="USD">Dólares</option></select></div></div>'+
+      '<div style="margin-top:8px"><label for="acIni">Saldo inicial</label><input id="acIni" inputmode="decimal" autocomplete="off" placeholder="0"></div><button class="p" id="acAdd" style="width:100%;margin-top:10px">Agregar cuenta</button></div>';
+    $('fz-cuentas').innerHTML=o;
+    if(F.accts.length>1)$('exTo').selectedIndex=1;
+    exHint();
+  }
+  function exAdd(){
+    var F=getFZ(),f=acctById(F,$('exFrom').value),t=acctById(F,$('exTo').value),a=num($('exOut').value),b=num($('exIn').value);
+    if(!f||!t||f.id===t.id){toast('Elige dos cuentas distintas');return}
+    if(!(a>0&&b>0)){toast('Escribe el monto que sale y el que entra');return}
+    var r=0;
+    if(f.cur!==t.cur){var ves=f.cur==='VES'?a:b,u=f.cur==='USD'?a:b;r=ves/u}
+    var mv={id:Date.now()*1000+Math.floor(Math.random()*1000),ts:Date.now(),t:'x',from:f.id,to:t.id,a:a,b:b,r:r,n:''};
+    F.mov.push(mv);saveFZ(F);fzRender();
+    toast('✓ Cambio registrado',function(){var G=getFZ();G.mov=G.mov.filter(function(z){return z.id!==mv.id});saveFZ(G);fzRender()});
+  }
+  function acAdd(){
+    var F=getFZ(),n=$('acName').value.trim().slice(0,24);
+    if(!n){toast('Ponle un nombre a la cuenta');$('acName').focus();return}
+    if(F.accts.length>=10){toast('Máximo 10 cuentas');return}
+    F.accts.push({id:'a'+Date.now().toString(36),n:n,cur:$('acCur').value,ini:num($('acIni').value)});
+    saveFZ(F);acctFill();fzRender();toast('✓ Cuenta “'+n+'” creada');
+  }
+  function acDel(id){
+    var F=getFZ(),a=acctById(F,id);if(!a)return;
+    if(F.accts.length<2){toast('Debes tener al menos una cuenta');return}
+    if(acctUsed(id)){toast('Esta cuenta tiene movimientos: bórralos primero');return}
+    F.accts=F.accts.filter(function(z){return z.id!==id});saveFZ(F);acctFill();fzRender();
+    toast('Cuenta “'+a.n+'” eliminada',function(){var G=getFZ();G.accts.push(a);saveFZ(G);acctFill();fzRender()});
+  }
+  function fzSub(n){
+    fzCur=n||fzCur;
+    ['resumen','mov','cuentas','compras'].forEach(function(x){$('fz-'+x).hidden=(x!==fzCur)});
+    Array.prototype.forEach.call($('fzSeg').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.fz===fzCur)});
+    fzRender();
+  }
+  function fzRender(){
+    if(fzCur==='resumen')fzResumen();
+    else if(fzCur==='mov')fzMov();
+    else if(fzCur==='cuentas')fzCuentas();
+    else{histRender();cbRender()}
+  }
+  $('t-finanzas').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var d=b.dataset;
+    if(d.fz){fzSub(d.fz);return}
+    if(d.fm){var nm=fzM+(+d.fm);if(nm<0){fzM=11;fzY--}else if(nm>11){fzM=0;fzY++}else fzM=nm;fzRender();return}
+    if(d.fmode){fzMode=d.fmode;sv('cc_fzmode',fzMode);fzRender();return}
+    if(d.qa){if(d.qa==='x'){fzSub('cuentas');var ex=$('exCard');if(ex)ex.scrollIntoView({behavior:'smooth',block:'start'})}else{mvType=d.qa;fzFilter='all';fzSub('mov')}return}
+    if(d.mt){mvType=d.mt;Array.prototype.forEach.call($('mvTypeSeg').querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.mt===mvType)});$('mvCat').innerHTML=mvCatOpts(mvType);return}
+    if(d.mf){fzFilter=d.mf;fzRender();return}
+    if(b.id==='mvAdd'){mvAdd();return}
+    if(d.mvdel){mvDel(+d.mvdel);return}
+    if(b.id==='fzBudSave'){var F=getFZ();F.bud=num($('fzBud').value);saveFZ(F);fzRender();toast('✓ Presupuesto guardado');return}
+    if(b.id==='acAdd'){acAdd();return}
+    if(b.id==='exAdd'){exAdd();return}
+    if(d.acedit){acEdit=d.acedit;fzRender();var i=$('fz-cuentas').querySelector('[data-acn]');if(i)i.focus();return}
+    if(d.acok){var F2=getFZ(),inp=$('fz-cuentas').querySelector('[data-acn]'),v=inp?inp.value.trim().slice(0,24):'';F2.accts.forEach(function(a){if(a.id===d.acok&&v)a.n=v});saveFZ(F2);acEdit=null;acctFill();fzRender();return}
+    if(d.acdel){acDel(d.acdel)}
+  });
+  $('t-finanzas').addEventListener('change',function(e){
+    if(e.target.id==='mvAcc')mvCurInfo();
+    if(e.target.id==='exFrom'||e.target.id==='exTo')exHint();
+  });
+  $('t-finanzas').addEventListener('input',function(e){if(e.target.id==='exOut'||e.target.id==='exIn')exHint()});
+
   /* ===== Navegación por pestañas ===== */
-  var TABS=['comprar','pagar','cuotas','historial','mas'];
+  var TABS=['comprar','pagar','cuotas','finanzas','mas'];
   function toast(t,undo){
     var e=$('toast');e.textContent=t;
     if(undo){
@@ -1963,14 +2276,16 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   function navBadge(n,u){var b=$('nBdg');b.hidden=!n;b.textContent=n;b.className='bdg'+(u?' urg':'')}
   function showTab(t){
+    var sub=null;
+    if(t==='historial'){t='finanzas';sub='compras'}
     TABS.forEach(function(x){$('t-'+x).hidden=(x!==t)});
     document.body.setAttribute('data-tab',t);
     Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){
       var on=b.dataset.tab===t;b.classList.toggle('on',on);
       if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     });
-    if(t==='historial'){histRender();cbRender()}
-    if(t==='pagar')qaSync();
+    if(t==='finanzas')fzSub(sub||fzCur);
+    if(t==='pagar'){qaSync();acctFill()}
     if(t==='cuotas')pendRender();
     window.scrollTo(0,0);
   }
@@ -2011,7 +2326,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   fillLists();
 
   $('mixIgtf').value=ld('cc_igtf')||'';
-  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();wakeInit();alzaApply();rhRender();ppuRows();setFirst();
+  render();calc();pendRender();freqRender();bkInfo();mixRender();initRate();tourInit();netUpdate();applyTheme();shopRender();convRender();applyFont();profRender();pinRender();lockInit();wakeInit();alzaApply();rhRender();ppuRows();setFirst();acctFill();
 })();
 </script>
 <script>
@@ -2063,8 +2378,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='3.4';
+  var APP_VERSION='4.0';
   var CHANGELOG=[
+    ['4.0','Nueva pestaña Finanzas: control de gastos personales con resumen del mes, movimientos de gastos e ingresos, cuentas con saldos y cambios de divisas. El historial de compras pasa a ser una sección de Finanzas.'],
     ['3.4','Guardar la compra con dos botones claros (con Cashea o pago normal): al guardar con Cashea se registran las cuotas pendientes y se abre la pestaña Cuotas.'],
     ['3.3','Elegir la inicial al pagar con Cashea: deslizador, botones rápidos o el monto exacto en $ o Bs, con aviso si es menor al mínimo de tu nivel.'],
     ['3.2','Aviso al abrir con las cuotas que vencen, historial de la tasa BCV con alza por quincena calculada sola y comparador de precio por kilo o litro.'],
