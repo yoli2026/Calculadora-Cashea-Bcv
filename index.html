@@ -95,8 +95,8 @@ button:disabled{opacity:.45;cursor:default}
 .hrow button{min-height:40px;min-width:40px;padding:0 6px;flex:none}
 .warn{color:var(--wa);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
-#fzSeg{overflow-x:auto}
-#fzSeg button{flex:1 0 auto;padding:0 10px;font-size:.74rem;white-space:nowrap}
+#fzSeg{flex-wrap:wrap}
+#fzSeg button{flex:1 0 22%;padding:0 6px;font-size:.74rem;white-space:nowrap}
 .fxg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .fxc{position:relative;min-height:40px;padding:0;font-size:.82rem;border-radius:10px}
 .fxc.today{border-color:var(--ac);font-weight:700}
@@ -364,11 +364,21 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </section>
 
 <section class="tab" id="t-finanzas" hidden>
-<div class="seg" id="fzSeg"><button data-fz="resumen" class="on">📊 Resumen</button><button data-fz="mov">🧾 Mov.</button><button data-fz="cuentas">🏦 Cuentas</button><button data-fz="fijos">📅 Fijos</button><button data-fz="compras">🛒 Compras</button></div>
+<div class="seg" id="fzSeg"><button data-fz="resumen" class="on">📊 Resumen</button><button data-fz="mov">🧾 Mov.</button><button data-fz="cuentas">🏦 Cuentas</button><button data-fz="deudas">🤝 Deudas</button><button data-fz="fijos">📅 Fijos</button><button data-fz="metas">🎯 Metas</button><button data-fz="compras">🛒 Compras</button></div>
+<details class="card" id="vcCard"><summary>🎤 Registrar por voz o texto</summary>
+  <div class="mu" style="margin:8px 0">Di o escribe, por ejemplo: “gasté 20 dólares en gasolina”, “me pagaron 300 dólares de sueldo”, “le debo 50 dólares a Pedro”, “Juan me debe 30 dólares” o “ahorré 10 dólares para vacaciones”.</div>
+  <div style="display:flex;gap:8px"><input id="vcText" placeholder="Habla o escribe aquí…" autocomplete="off" style="min-width:0;flex:1"><button class="p" id="vcMic" style="flex:none;min-width:52px" aria-label="Dictar">🎤</button></div>
+  <button id="vcGo" style="width:100%;margin-top:8px">Interpretar</button>
+  <div id="vcStatus" class="mu" style="margin-top:6px;font-size:.82rem"></div>
+  <div id="vcConfirm"></div>
+  <div class="mu" style="font-size:.75rem;margin-top:8px">El dictado lo hace el servicio de voz de tu teléfono y suele necesitar internet. La app no guarda el audio. Siempre te muestro lo entendido para que lo confirmes antes de guardar.</div>
+</details>
 <div id="fz-resumen"></div>
 <div id="fz-mov" hidden></div>
 <div id="fz-cuentas" hidden></div>
+<div id="fz-deudas" hidden></div>
 <div id="fz-fijos" hidden></div>
+<div id="fz-metas" hidden></div>
 <div id="fz-compras" hidden>
 <div class="card" id="cbCard"><strong>🎯 Presupuesto del mes por categoría</strong><div id="cbBody"></div></div>
 
@@ -1218,6 +1228,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'finanzas',sub:'resumen',el:function(){return $('fzSeg')},t:'💰 Finanzas',d:'Tu control de gastos personal. Resumen del mes, movimientos (gastos e ingresos), cuentas con sus saldos y tus compras. Las compras que guardas en Comprar entran solas como gastos.'},
     {tab:'finanzas',sub:'mov',el:function(){return $('fz-mov')},t:'🧾 Movimientos',d:'Anota cualquier gasto o ingreso: monto, cuenta, categoría y fecha. La app guarda la tasa del día para que tus totales en $ y en Bs sean siempre correctos.'},
     {tab:'finanzas',sub:'cuentas',el:function(){return $('fz-cuentas')},t:'🏦 Cuentas',d:'Crea tus cuentas (efectivo en $, efectivo en Bs, banco…) con su saldo y registra los cambios de divisas con la tasa real que usaste.'},
+    {tab:'finanzas',sub:'resumen',el:function(){return $('vcCard')},t:'🎤 Registrar por voz',d:'Di o escribe una frase como “gasté 20 dólares en gasolina” o “le debo 50 dólares a Pedro”. La app entiende el monto, el tipo y la categoría, te lo muestra para que lo confirmes y lo guarda. El dictado suele necesitar internet; escribir funciona sin conexión.'},
+    {tab:'finanzas',sub:'deudas',el:function(){return $('fz-deudas')},t:'🤝 Deudas y cobros',d:'Anota lo que debes y lo que te deben, con abonos. Si eliges una cuenta, el saldo se ajusta. Prestar o pedir prestado no cuenta como gasto ni ingreso.'},
+    {tab:'finanzas',sub:'metas',el:function(){return $('fz-metas')},t:'🎯 Metas de ahorro',d:'Crea metas con su monto y fecha. La app te dice cuánto ahorrar por semana o por mes para llegar a tiempo, y reserva ese dinero para que no lo cuentes como libre.'},
     {tab:'finanzas',sub:'fijos',el:function(){return $('fz-fijos')},t:'📅 Gastos fijos',d:'Registra lo que pagas cada mes o cada semana (alquiler, internet, luz…). Ves un calendario con los vencimientos, pagas con un toque (se anota solo como gasto), y la app te avisa al abrir y puede mandar recordatorios a tu calendario.'},
     {tab:'finanzas',sub:'compras',el:function(){return $('cbCard')},t:'🎯 Presupuesto por categoría',d:'Pon un límite mensual en $ para cada categoría (comida, limpieza…) y mira cuánto llevas gastado. Al comprar, el semáforo te avisa si con esa compra te pasarías.'},
     {tab:'finanzas',sub:'compras',el:function(){return $('hist')},t:'🛒 Compras: historial y gráficos',d:'Mira cuánto gastaste en la semana, el mes o en total, con un gráfico de barras y el desglose por categoría. Con ↺ repites una compra, con ✏️ reabres una guardada para corregirla, y con el CSV te llevas tus datos.'},
@@ -2016,7 +2029,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       if(!inMonth(mv.ts,y,m))return;
       if(mv.t==='i'){ing+=mv.u;rows.push({k:'m',ts:mv.ts,mv:mv})}
       else if(mv.t==='g'){gas+=mv.u;var c=mv.cat||'otros';cats[c]=(cats[c]||0)+mv.u;rows.push({k:'m',ts:mv.ts,mv:mv})}
-      else if(mv.t==='x')rows.push({k:'m',ts:mv.ts,mv:mv});
+      else if(mv.t==='x'||mv.t==='l')rows.push({k:'m',ts:mv.ts,mv:mv});
     });
     buyFlows(H,mode).forEach(function(f){
       if(!inMonth(f.ts,y,m))return;
@@ -2033,6 +2046,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       if(m.t==='g'){if(bal[m.acc]!=null)bal[m.acc]-=m.a}
       else if(m.t==='i'){if(bal[m.acc]!=null)bal[m.acc]+=m.a}
       else if(m.t==='x'){if(bal[m.from]!=null)bal[m.from]-=m.a;if(bal[m.to]!=null)bal[m.to]+=m.b}
+      else if(m.t==='l'){if(bal[m.acc]!=null)bal[m.acc]+=m.s*m.a}
     });
     flows.forEach(function(f){
       if(!f.ac||bal[f.ac]==null)return;
@@ -2054,6 +2068,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(!Array.isArray(F.accts)||!F.accts.length)F.accts=[{id:'a1',n:'Efectivo $',cur:'USD',ini:0},{id:'a2',n:'Efectivo Bs',cur:'VES',ini:0}];
     if(!Array.isArray(F.mov))F.mov=[];
     if(!Array.isArray(F.fx))F.fx=[];
+    if(!Array.isArray(F.debts))F.debts=[];
+    if(!Array.isArray(F.goals))F.goals=[];
     if(!(F.bud>=0))F.bud=0;
     return F;
   }
@@ -2124,9 +2140,15 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     }
     o+='</div>';
     o+='<div class="card"><strong>🧾 Dónde se fue tu dinero</strong>'+(d.gas>0?fzBars(d.cats,d.gas):'<div class="mu" style="margin-top:6px">Aún no hay gastos este mes.</div>')+'</div>';
-    var fxc=fxCommit(F,r),libre=tot-pend-fxc;
+    var fxc=fxCommit(F,r),rsv=goalsSaved(F),dt=debtTotals(F,r),libre=tot-pend-fxc-rsv,neto=tot+dt.owed-dt.owe-pend;
     o+='<div class="card"><strong>🏦 Tu dinero hoy</strong><div class="big" style="margin-top:6px">'+usd(tot)+'</div>'+(r?'<div class="mu">≈ '+bs(tot*r)+' en tus cuentas</div>':'')+
-      (pend>0?'<div class="line" style="margin-top:8px"><span>🟡 Cuotas de Cashea por pagar</span><b>'+usd(pend)+'</b></div>':'')+(fxc>0?'<div class="line"><span>📅 Gastos fijos por pagar (este mes)</span><b>'+usd(fxc)+'</b></div>':'')+((pend>0||fxc>0)?'<div class="line"><span><b>Libre después de compromisos</b></span><b class="'+(libre<0?'bad':'ok')+'">'+(libre<0?'− ':'')+usd(Math.abs(libre))+'</b></div>':'')+'</div>';
+      (pend>0?'<div class="line" style="margin-top:8px"><span>🟡 Cuotas de Cashea por pagar</span><b>'+usd(pend)+'</b></div>':'')+
+      (fxc>0?'<div class="line"><span>📅 Gastos fijos por pagar (este mes)</span><b>'+usd(fxc)+'</b></div>':'')+
+      (rsv>0?'<div class="line"><span>🎯 Reservado en tus metas</span><b>'+usd(rsv)+'</b></div>':'')+
+      ((pend>0||fxc>0||rsv>0)?'<div class="line"><span><b>Libre después de compromisos</b></span><b class="'+(libre<0?'bad':'ok')+'">'+(libre<0?'− ':'')+usd(Math.abs(libre))+'</b></div>':'')+
+      (dt.owe>0?'<div class="line"><span>🤝 Debes a otras personas</span><b class="bad">'+usd(dt.owe)+'</b></div>':'')+
+      (dt.owed>0?'<div class="line"><span>🤝 Te deben</span><b>'+usd(dt.owed)+'</b></div>':'')+
+      ((dt.owe>0||dt.owed>0)?'<div class="line"><span><b>Patrimonio neto</b></span><b class="'+(neto<0?'bad':'ok')+'">'+(neto<0?'− ':'')+usd(Math.abs(neto))+'</b></div>':'')+'</div>';
     $('fz-resumen').innerHTML=o;
   }
   function mvCatOpts(t){return (t==='i'?ICATS:FCATS).map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')}
@@ -2144,7 +2166,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       '<div class="row c2" style="margin-top:8px"><div><label for="mvCat">Categoría</label><select id="mvCat">'+mvCatOpts(mvType)+'</select></div><div><label for="mvDate">Fecha</label><input id="mvDate" type="date" value="'+tdv+'"></div></div>'+
       '<div style="margin-top:8px"><label for="mvNote">Nota (opcional)</label><input id="mvNote" maxlength="40" autocomplete="off" placeholder="Ej: gasolina, pago de internet…"></div>'+
       '<button class="p" id="mvAdd" style="width:100%;margin-top:10px">Registrar</button></div>';
-    var fl=[['all','Todos'],['g','Gastos'],['i','Ingresos'],['x','Cambios']];
+    var fl=[['all','Todos'],['g','Gastos'],['i','Ingresos'],['x','Cambios'],['l','Deudas']];
     o+='<div class="chips" style="margin-bottom:8px">'+fl.map(function(f){return '<button class="chip'+(fzFilter===f[0]?' on':'')+'" data-mf="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>';
     var rows=d.rows.filter(function(x){
       if(fzFilter==='all')return true;
@@ -2160,6 +2182,10 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
           return;
         }
         var m=x.mv,a=acctById(F,m.acc);
+        if(m.t==='l'){
+          o+='<div class="hrow"><div style="flex:1;min-width:0"><b>🤝 '+esc(m.n||'Deuda')+'</b><div class="mu" style="font-size:.78rem">'+shortDate(m.ts)+' · '+esc(a?a.n:'—')+' · no cuenta como gasto ni ingreso</div></div><div style="text-align:right"><b class="'+(m.s>0?'ok':'bad')+'">'+(m.s>0?'+ ':'− ')+(m.c==='USD'?usd(m.a):bs(m.a))+'</b></div></div>';
+          return;
+        }
         if(m.t==='x'){
           var fa=acctById(F,m.from),ta=acctById(F,m.to);
           o+='<div class="hrow"><div style="flex:1;min-width:0"><b>🔁 '+esc(fa?fa.n:'?')+' → '+esc(ta?ta.n:'?')+'</b><div class="mu" style="font-size:.78rem">'+shortDate(m.ts)+(m.n?' · '+esc(m.n):'')+(m.r?' · tasa '+fmt(m.r,2):'')+'</div></div><div style="text-align:right"><b>'+(fa&&fa.cur==='USD'?usd(m.a):bs(m.a))+'</b><div class="mu" style="font-size:.78rem">→ '+(ta&&ta.cur==='USD'?usd(m.b):bs(m.b))+'</div></div><button data-mvdel="'+m.id+'" aria-label="Eliminar" style="min-width:40px;padding:0;color:var(--rd)">✕</button></div>';
@@ -2247,7 +2273,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   function fzSub(n){
     fzCur=n||fzCur;
-    ['resumen','mov','cuentas','fijos','compras'].forEach(function(x){$('fz-'+x).hidden=(x!==fzCur)});
+    ['resumen','mov','cuentas','deudas','fijos','metas','compras'].forEach(function(x){$('fz-'+x).hidden=(x!==fzCur)});
+    $('vcCard').hidden=(fzCur==='compras'||fzCur==='fijos');
     Array.prototype.forEach.call($('fzSeg').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.fz===fzCur)});
     fzRender();
   }
@@ -2256,6 +2283,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     else if(fzCur==='mov')fzMov();
     else if(fzCur==='cuentas')fzCuentas();
     else if(fzCur==='fijos')fzFijos();
+    else if(fzCur==='deudas')fzDeudas();
+    else if(fzCur==='metas')fzMetas();
     else{histRender();cbRender()}
   }
   $('t-finanzas').addEventListener('click',function(e){
@@ -2479,6 +2508,371 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     fxPay.acc=acc.id;fzFijos();
   });
 
+  /* ===== Voz: interpretar frases ===== */
+  /*VC-START*/
+  function vcNorm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  var VC_N={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,doscientas:200,trescientos:300,trescientas:300,cuatrocientos:400,cuatrocientas:400,quinientos:500,quinientas:500,seiscientos:600,seiscientas:600,setecientos:700,setecientas:700,ochocientos:800,ochocientas:800,novecientos:900,novecientas:900};
+  function vcDigits(tok){
+    var t=tok.replace(/\$/g,'');
+    if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))return parseFloat(t.replace(/\./g,'').replace(',','.'));
+    if(/^\d+([.,]\d+)?$/.test(t))return parseFloat(t.replace(',','.'));
+    return null;
+  }
+  function vcAmounts(n){
+    var toks=[],re=/\S+/g,m;
+    while((m=re.exec(n)))toks.push({t:m[0].replace(/[.,;!?]+$/,''),i:m.index,e:m.index+m[0].length});
+    var out=[],i=0;
+    while(i<toks.length){
+      var d=vcDigits(toks[i].t);
+      if(d!==null){
+        var v=d,e=toks[i].e,j=i+1;
+        if(j<toks.length&&toks[j].t==='mil'){v*=1000;e=toks[j].e;j++}
+        out.push({v:v,i:toks[i].i,e:e,w:false});i=j;continue;
+      }
+      if((toks[i].t in VC_N)||toks[i].t==='mil'){
+        var total=0,cur=0,any=false,j2=i,e2=toks[i].e,s0=toks[i].i;
+        while(j2<toks.length){
+          var w=toks[j2].t;
+          if(w in VC_N){cur+=VC_N[w];any=true;e2=toks[j2].e;j2++}
+          else if(w==='y'&&j2+1<toks.length&&((toks[j2+1].t in VC_N)||toks[j2+1].t==='medio'||toks[j2+1].t==='media')&&any){j2++}
+          else if(w==='mil'){cur=(cur||1)*1000;total+=cur;cur=0;any=true;e2=toks[j2].e;j2++}
+          else if((w==='medio'||w==='media')&&any){cur+=0.5;e2=toks[j2].e;j2++}
+          else break;
+        }
+        if(any){out.push({v:total+cur,i:s0,e:e2,w:true});i=j2;continue}
+      }
+      i++;
+    }
+    return out;
+  }
+  var VC_CUR_USD=/^(dolar|dolares|usd|verdes|verde|dolarito|dolaritos)\b/,VC_CUR_VES=/^(bolivar|bolivares|bs|bss|bsd|bolos)\b/;
+  var VC_CAT=[['comida',/\b(comida|mercado|supermercado|almuerzo|cena|desayuno|comi|restaurante|panaderia|carniceria|verduras|frutas|harina|arroz|queso|pollo|carne)\b/],['transporte',/\b(gasolina|combustible|pasaje|taxi|uber|transporte|carro|moto|metro|autobus|peaje|repuesto|aceite)\b/],['servicios',/\b(luz|agua|internet|telefono|cantv|digitel|movistar|movilnet|gas|electricidad|cable|aseo|servicio|servicios|condominio)\b/],['salud',/\b(medicina|medicinas|farmacia|doctor|doctora|medico|consulta|salud|dentista|examen|laboratorio|pastillas)\b/],['educacion',/\b(colegio|universidad|curso|escuela|clases|utiles|matricula|educacion|libro|libros)\b/],['ocio',/\b(cine|fiesta|salida|paseo|juego|juegos|cerveza|ron|regalo|ocio|diversion|netflix|spotify|streaming)\b/],['ropa',/\b(ropa|zapatos|camisa|pantalon|franela|vestido|zapatillas|calzado)\b/],['hogar',/\b(alquiler|hogar|limpieza|reparacion|mueble|muebles|plomero|electrodomestico|detergente|jabon)\b/]];
+  var VC_STOP={dolares:1,dolar:1,bolivares:1,bolivar:1,bs:1,usd:1,hoy:1,ayer:1,anteayer:1,la:1,el:1,mi:1,mis:1,para:1,con:1,por:1,de:1,del:1,en:1,y:1,que:1,un:1,una:1,los:1,las:1,verdes:1,prestado:1,prestamo:1,dinero:1,plata:1,le:1,me:1,se:1,lo:1,al:1,a:1};
+  function vcCap(t){return t.split(/\s+/).map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w}).join(' ')}
+  function vcName(orig,n,intent){
+    function take(str,from){
+      var ws=[],m,re=/[a-z]+/g;re.lastIndex=0;var sub=str;
+      while((m=re.exec(sub))){var w=m[0];if(!ws.length&&(w==='mi'||w==='mis'||w==='el'||w==='la'||w==='los'||w==='las'))continue;if(VC_STOP[w]||(w in VC_N)||/^\d/.test(w))break;ws.push({w:w,i:from+m.index,e:from+m.index+w.length});if(ws.length>=2)break}
+      return ws.length?orig.slice(ws[0].i,ws[ws.length-1].e):'';
+    }
+    var m;
+    if((m=/\bme\s+(?:presto|prestaron)\s+(?:\d[\d.,]*\s+\w+\s+)?([a-z]+(?:\s+[a-z]+)?)/.exec(n))){var a=take(m[1],m.index+m[0].length-m[1].length);if(a)return vcCap(a)}
+    if((m=/\b([a-z]+(?:\s+[a-z]+)?)\s+me\s+(?:debe|deben|presto|prestaron)\b/.exec(n))){
+      var parts=m[1].split(/\s+/),k=parts.length;while(k>0&&VC_STOP[parts[k-1]])k--;
+      var cand=parts.slice(Math.max(0,k-2),k).filter(function(w){return !VC_STOP[w]&&!(w in VC_N)});
+      if(cand.length){var idx=n.indexOf(cand.join(' '),m.index);return vcCap(orig.slice(idx,idx+cand.join(' ').length))}
+    }
+    if((m=/\ba\s+([a-z]+)(?=\s+\d)/.exec(n))){var mid=take(m[1],m.index+m[0].indexOf(m[1]));if(mid)return vcCap(mid)}
+    if((m=/\ba\s+(?:mi\s+|mis\s+|el\s+|la\s+)?([a-z]+(?:\s+[a-z]+)?)\s*[.!?]?\s*$/.exec(n))){var b=take(m[1],m.index+m[0].indexOf(m[1]));if(b)return vcCap(b)}
+    if((m=/\bde\s+([a-z]+(?:\s+[a-z]+)?)\s*[.!?]?\s*$/.exec(n))&&intent==='c'){var c=take(m[1],m.index+m[0].indexOf(m[1]));if(c)return vcCap(c)}
+    return '';
+  }
+  function vcParse(text,ctx){
+    var orig=String(text).trim(),n=vcNorm(orig),res={ok:true,t:'g',a:0,cur:'',cat:'otros',who:'',goal:'',dateOff:0,note:''};
+    // intención
+    if(/\b(me\s+presto|me\s+prestaron|pedi\s+prestado|pedi\s+un\s+prestamo|le\s+debo|debo|me\s+fiaron|le\s+quede\s+debiendo)\b/.test(n))res.t='d';
+    else if(/\b(me\s+debe|me\s+deben|le\s+preste|preste|le\s+fie|me\s+quedo\s+debiendo)\b/.test(n))res.t='c';
+    else if(/\b(ahorre|ahorro|aparto|aparte|aporte|aporto|guardo|guarde|abone\s+a\s+la\s+meta|para\s+la\s+meta)\b/.test(n))res.t='s';
+    else if(/\b(me\s+pagaron|me\s+pago|cobre|cobro|recibi|me\s+depositaron|me\s+transfirieron|me\s+enviaron|me\s+mandaron|ingreso|gane|me\s+cayo|sueldo|salario|quincena|remesa|nomina)\b/.test(n))res.t='i';
+    // monto
+    var am=vcAmounts(n),pick=null,tail,k;
+    for(k=0;k<am.length&&!pick;k++){tail=n.slice(am[k].e).trim();if(VC_CUR_USD.test(tail)||VC_CUR_VES.test(tail)||/\$\s*$/.test(n.slice(0,am[k].i)))pick=am[k]}
+    if(!pick)for(k=0;k<am.length&&!pick;k++){if(!am[k].w)pick=am[k]}
+    if(!pick)for(k=0;k<am.length&&!pick;k++){if(am[k].v>1)pick=am[k]}
+    if(pick){
+      res.a=Math.round(pick.v*100)/100;
+      tail=n.slice(pick.e).trim();
+      if(VC_CUR_VES.test(tail))res.cur='VES';else if(VC_CUR_USD.test(tail)||/\$\s*$/.test(n.slice(0,pick.i))||/\$/.test(orig))res.cur='USD';
+    }
+    if(!res.cur){if(/\b(bolivar|bolivares|bs|bss|bsd)\b/.test(n))res.cur='VES';else res.cur='USD'}
+    // categoría
+    if(res.t==='g'){for(k=0;k<VC_CAT.length;k++){if(VC_CAT[k][1].test(n)){res.cat=VC_CAT[k][0];break}}}
+    else if(res.t==='i'){res.cat=/\b(sueldo|salario|quincena|nomina)\b/.test(n)?'sueldo':/\b(remesa|enviaron|mandaron|envio)\b/.test(n)?'remesa':'extra'}
+    // persona / meta
+    if(res.t==='d'||res.t==='c')res.who=vcName(orig,n,res.t);
+    if(res.t==='s'){
+      var gs=(ctx&&ctx.goals)||[],best=null,bs2=0;
+      gs.forEach(function(g){
+        var toks=vcNorm(g.n).split(/\s+/).filter(function(w){return w.length>=3}),hit=0;
+        toks.forEach(function(w){if(n.indexOf(w)>=0)hit++});
+        if(hit>bs2){bs2=hit;best=g}
+      });
+      if(best)res.goal=best.id;else if(gs.length===1)res.goal=gs[0].id;
+    }
+    // fecha
+    if(/\banteayer\b/.test(n))res.dateOff=-2;else if(/\bayer\b/.test(n))res.dateOff=-1;
+    // nota
+    if(res.t==='g'||res.t==='i'){
+      var nm=/\b(?:en|para|de|del)\s+(.+)$/.exec(n)||/\bpor\s+(?!\d)(.+)$/.exec(n);
+      if(nm){
+        var st=n.length-nm[1].length,note=orig.slice(st).replace(/^\s*(el|la|los|las|un|una|mi|mis)\s+/i,'').replace(/[.!?]+$/,'').trim(),nn=vcNorm(note);
+        if(!/^\d/.test(nn)&&!VC_CUR_USD.test(nn)&&!VC_CUR_VES.test(nn)&&!(vcAmounts(nn).length&&vcAmounts(nn)[0].i===0))res.note=note.slice(0,40);
+      }
+    }
+    return res;
+  }
+  /*VC-END*/
+  /*DG-START*/
+  function debtRem(d){var t=0;(d.ab||[]).forEach(function(x){t+=x.a});return Math.max(0,d.a-t)}
+  function debtUsd(d,v,r){return d.c==='USD'?v:(r?v/r:0)}
+  function debtTotals(F,r){var owe=0,owed=0;(F.debts||[]).forEach(function(d){var u=debtUsd(d,debtRem(d),r);if(d.t==='d')owe+=u;else owed+=u});return {owe:owe,owed:owed}}
+  function goalSaved(g){var t=g.s0||0;(g.aps||[]).forEach(function(x){t+=x.u});return t}
+  function goalsSaved(F){var t=0;(F.goals||[]).forEach(function(g){if(!g.done)t+=goalSaved(g)});return t}
+  function goalPlan(g,now){
+    var saved=goalSaved(g),left=Math.max(0,g.t-saved),res={saved:saved,left:left,pct:g.t>0?Math.min(100,saved/g.t*100):0,done:left<=0.004};
+    if(g.due&&!res.done){
+      var d=new Date(g.due+'T12:00:00'),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),days=Math.round((d-t0)/864e5);
+      res.days=days;if(days>0){res.perWeek=left/(days/7);res.perMonth=left/(days/30.4375)}else res.late=true;
+    }
+    return res;
+  }
+  /*DG-END*/
+  var vcCur=null,vcRec=null,vcRecOn=false,dbType='d',dbPay=null,gPay=null;
+  function fzSnap(){return JSON.stringify(getFZ())}
+  function fzUndo(snap){svOk('cc_fz',snap);fzRender();dueRender()}
+  function vcStatus(t,bad){var e=$('vcStatus');e.className=bad?'warn':'mu';e.style.fontSize='.82rem';e.textContent=t}
+  function vcMic(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){vcStatus('Este navegador no tiene dictado integrado. Usa el micrófono del teclado de tu teléfono y toca “Interpretar”.',1);$('vcText').focus();return}
+    if(vcRecOn&&vcRec){try{vcRec.stop()}catch(e){}return}
+    var rec=new SR();vcRec=rec;rec.lang='es-VE';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+    rec.onstart=function(){vcRecOn=true;$('vcMic').textContent='⏹';vcStatus('Escuchando… habla ahora.')};
+    rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('vcText').value=t;if(e.results[e.results.length-1].isFinal){vcGo()}};
+    rec.onerror=function(e){
+      var m={'not-allowed':'Permite el micrófono para este sitio y vuelve a intentar.','service-not-allowed':'El dictado no está disponible en este teléfono.','no-speech':'No te escuché. Acércate al micrófono e intenta otra vez.','network':'El dictado necesita internet. Puedes escribirlo y tocar “Interpretar”.','audio-capture':'No encontré un micrófono.','language-not-supported':'El dictado no soporta este idioma en tu teléfono.'};
+      vcStatus(m[e.error]||'No se pudo usar el dictado ('+e.error+').',1);
+    };
+    rec.onend=function(){vcRecOn=false;$('vcMic').textContent='🎤'};
+    try{rec.start()}catch(er){vcStatus('No se pudo iniciar el dictado.',1)}
+  }
+  function vcGo(){
+    var t=$('vcText').value.trim();if(!t){vcStatus('Escribe o dicta algo primero.',1);return}
+    var F=getFZ();vcCur=vcParse(t,{goals:F.goals.filter(function(g){return !g.done})});
+    vcStatus(vcCur.a?'Esto fue lo que entendí. Revísalo y confirma:':'No encontré un monto. Complétalo abajo.',!vcCur.a);
+    vcShow();
+  }
+  function vcRead(){
+    var c=vcCur;if(!c||!$('vcT'))return;
+    c.t=$('vcT').value;c.a=num($('vcA').value);c.cur=$('vcCur').value;c.note=($('vcNote')||{}).value||'';
+    if($('vcCat'))c.cat=$('vcCat').value;if($('vcAcc'))c.acc=$('vcAcc').value;if($('vcWho'))c.who=$('vcWho').value;if($('vcGoal'))c.goal=$('vcGoal').value;if($('vcDate'))c.dateStr=$('vcDate').value;
+  }
+  function vcShow(){
+    var box=$('vcConfirm'),c=vcCur;if(!c){box.innerHTML='';return}
+    var F=getFZ(),now=new Date(),ds=c.dateStr||ymdK(new Date(now.getFullYear(),now.getMonth(),now.getDate()+(c.dateOff||0),12));
+    c.dateStr=ds;
+    var types=[['g','Gasto'],['i','Ingreso'],['d','Yo debo'],['c','Me deben'],['s','Ahorro para una meta']];
+    var o='<div style="margin-top:10px;padding:12px;border:1px solid var(--ac);border-radius:14px;background:var(--bg)"><label for="vcT">Qué es</label><select id="vcT">'+types.map(function(t){return '<option value="'+t[0]+'"'+(c.t===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select>'+
+      '<div class="row c2" style="margin-top:8px"><div><label for="vcA">Monto</label><input id="vcA" inputmode="decimal" autocomplete="off" value="'+(c.a?String(c.a).replace('.',','):'')+'"></div><div><label for="vcCur">Moneda</label><select id="vcCur"><option value="USD"'+(c.cur==='USD'?' selected':'')+'>$ dólares</option><option value="VES"'+(c.cur==='VES'?' selected':'')+'>Bs bolívares</option></select></div></div>';
+    if(c.t==='g'||c.t==='i'){
+      var cl=(c.t==='i'?ICATS:FCATS).map(function(x){return '<option value="'+x[0]+'"'+(c.cat===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('');
+      o+='<div class="row c2" style="margin-top:8px"><div><label for="vcCat">Categoría</label><select id="vcCat">'+cl+'</select></div><div><label for="vcAcc">'+(c.t==='i'?'Entra a la cuenta':'Sale de la cuenta')+'</label><select id="vcAcc">'+acctOpts(F,c.acc||ld('cc_lastac')||'')+'</select></div></div>';
+    }else if(c.t==='d'||c.t==='c'){
+      o+='<div class="row c2" style="margin-top:8px"><div><label for="vcWho">'+(c.t==='d'?'Se lo debo a':'Quién me debe')+'</label><input id="vcWho" maxlength="30" autocomplete="off" value="'+esc(c.who||'')+'"></div><div><label for="vcAcc">'+(c.t==='d'?'El dinero entró a':'El dinero salió de')+'</label><select id="vcAcc"><option value="">Ninguna (no mueve saldos)</option>'+acctOpts(F,c.acc||'')+'</select></div></div>';
+    }else{
+      var gs=F.goals.filter(function(g){return !g.done});
+      o+=gs.length?'<div style="margin-top:8px"><label for="vcGoal">Meta</label><select id="vcGoal">'+gs.map(function(g){return '<option value="'+g.id+'"'+(c.goal===g.id?' selected':'')+'>'+esc(g.n)+'</option>'}).join('')+'</select></div>':'<div class="note">Primero crea una meta en la sección 🎯 Metas.</div>';
+    }
+    o+='<div class="row c2" style="margin-top:8px"><div><label for="vcNote">Nota</label><input id="vcNote" maxlength="40" autocomplete="off" value="'+esc(c.note||'')+'"></div><div><label for="vcDate">Fecha</label><input id="vcDate" type="date" value="'+ds+'"></div></div>'+
+      '<div class="row c2" style="margin-top:10px"><button class="p" id="vcSave">Guardar</button><button id="vcCancel">Cancelar</button></div></div>';
+    box.innerHTML=o;
+  }
+  function mvCreate(o){
+    var F=getFZ(),acc=acctById(F,o.acc),r=num(rate.value);
+    if(!acc){toast('Elige una cuenta');return null}
+    if(!(o.a>0)){toast('Escribe el monto');return null}
+    if(acc.cur!==o.c&&!r){toast('Escribe la tasa BCV para convertir');return null}
+    var aAcc=fxConv(o.a,o.c,acc.cur,r),mv={id:Date.now()*1000+Math.floor(Math.random()*1000),ts:o.ts,t:o.t,acc:acc.id,a:aAcc,c:acc.cur,cat:o.cat,n:(o.n||'').slice(0,40),r:r||0,u:acc.cur==='USD'?aAcc:aAcc/r};
+    F.mov.push(mv);saveFZ(F);return mv;
+  }
+  function debtCreate(o){
+    var F=getFZ(),r=num(rate.value),id='d'+Date.now().toString(36)+Math.floor(Math.random()*100),d={id:id,t:o.t,who:(o.who||'').trim().slice(0,30)||'Sin nombre',a:o.a,c:o.c,ts:o.ts||Date.now(),due:o.due||'',n:(o.n||'').slice(0,40),ab:[]};
+    if(!(d.a>0)){toast('Escribe el monto');return null}
+    if(o.acc){
+      var acc=acctById(F,o.acc);
+      if(acc){
+        if(acc.cur!==d.c&&!r){toast('Escribe la tasa BCV para usar esa cuenta');return null}
+        var aAcc=fxConv(d.a,d.c,acc.cur,r),mid=Date.now()*1000+Math.floor(Math.random()*1000);
+        F.mov.push({id:mid,ts:d.ts,t:'l',acc:acc.id,a:aAcc,c:acc.cur,s:d.t==='d'?1:-1,did:id,n:(d.t==='d'?'Préstamo de ':'Préstamo a ')+d.who,r:r||0,u:acc.cur==='USD'?aAcc:aAcc/r});
+        d.mv0=mid;
+      }
+    }
+    F.debts.push(d);saveFZ(F);return d;
+  }
+  function debtPay(id,a,accId){
+    var F=getFZ(),d=F.debts.filter(function(x){return x.id===id})[0],r=num(rate.value);
+    if(!d)return null;if(!(a>0)){toast('Escribe el monto');return null}
+    var rem=debtRem(d),use=Math.min(a,rem),ab={id:'p'+Date.now().toString(36),ts:Date.now(),a:use};
+    if(accId){
+      var acc=acctById(F,accId);
+      if(acc){
+        if(acc.cur!==d.c&&!r){toast('Escribe la tasa BCV para usar esa cuenta');return null}
+        var aAcc=fxConv(use,d.c,acc.cur,r),mid=Date.now()*1000+Math.floor(Math.random()*1000);
+        F.mov.push({id:mid,ts:ab.ts,t:'l',acc:acc.id,a:aAcc,c:acc.cur,s:d.t==='d'?-1:1,did:id,abid:ab.id,n:(d.t==='d'?'Pago a ':'Cobro a ')+d.who,r:r||0,u:acc.cur==='USD'?aAcc:aAcc/r});
+        ab.mv=mid;
+      }
+    }
+    d.ab.push(ab);saveFZ(F);return {use:use,full:use>=rem-0.005,capped:a>rem+0.005};
+  }
+  function goalAport(gid,u,ts){
+    var F=getFZ(),g=F.goals.filter(function(x){return x.id===gid})[0];
+    if(!g||!(u>0))return null;
+    g.aps.push({id:'a'+Date.now().toString(36),ts:ts||Date.now(),u:u});saveFZ(F);return g;
+  }
+  function vcSave(){
+    vcRead();var c=vcCur;if(!c)return;
+    var F=getFZ(),r=num(rate.value),dt=c.dateStr?new Date(c.dateStr+'T12:00:00'):new Date(),ts=dt.getTime();
+    if(!(c.a>0)){toast('Escribe el monto');return}
+    var snap=fzSnap(),msg='',ok=false;
+    if(c.t==='g'||c.t==='i'){
+      var mv=mvCreate({t:c.t,acc:c.acc,a:c.a,c:c.cur,cat:c.cat,n:c.note,ts:ts});
+      if(mv){ok=true;msg=(c.t==='i'?'✓ Ingreso registrado: ':'✓ Gasto registrado: ')+(c.cur==='USD'?usd(c.a):bs(c.a));fzY=dt.getFullYear();fzM=dt.getMonth()}
+    }else if(c.t==='d'||c.t==='c'){
+      var d=debtCreate({t:c.t,who:c.who,a:c.a,c:c.cur,ts:ts,n:c.note,acc:c.acc||''});
+      if(d){ok=true;msg=(c.t==='d'?'✓ Deuda registrada con ':'✓ Cobro registrado a ')+d.who+': '+(c.cur==='USD'?usd(c.a):bs(c.a))}
+    }else{
+      if(!c.goal){toast('Elige la meta');return}
+      var u=c.cur==='USD'?c.a:(r?c.a/r:0);
+      if(!u){toast('Escribe la tasa BCV para convertir');return}
+      var g=goalAport(c.goal,u,ts);
+      if(g){ok=true;msg='✓ '+usd(u)+' ahorrados para “'+g.n+'”'}
+    }
+    if(!ok)return;
+    vcCur=null;$('vcConfirm').innerHTML='';$('vcText').value='';vcStatus('');
+    fzRender();dueRender();toast(msg,function(){fzUndo(snap)});
+  }
+  $('vcMic').onclick=vcMic;
+  $('vcGo').onclick=vcGo;
+  $('vcText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();vcGo()}});
+  $('vcConfirm').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='vcSave')vcSave();
+    else if(b.id==='vcCancel'){vcCur=null;$('vcConfirm').innerHTML='';vcStatus('')}
+  });
+  $('vcConfirm').addEventListener('change',function(e){if(e.target.id==='vcT'){vcRead();vcShow()}});
+
+  /* ===== Deudas y cobros ===== */
+  function fzDeudas(){
+    var F=getFZ(),r=num(rate.value),dt=debtTotals(F,r),now=new Date();
+    var o='<div class="cmp fzk"><div class="card"><div class="mu">Debes</div><div class="big" style="color:var(--rd)">'+usd(dt.owe)+'</div>'+(r?'<div class="mu" style="font-size:.78rem">≈ '+bs(dt.owe*r)+'</div>':'')+'</div><div class="card"><div class="mu">Te deben</div><div class="big ok">'+usd(dt.owed)+'</div>'+(r?'<div class="mu" style="font-size:.78rem">≈ '+bs(dt.owed*r)+'</div>':'')+'</div></div>';
+    function card(d){
+      var rem=debtRem(d),pc=d.a>0?(1-rem/d.a)*100:0,main=d.c==='USD'?usd(rem):bs(rem),eq=r?(d.c==='USD'?'≈ '+bs(rem*r):'≈ '+usd(rem/r)):'';
+      var dd=d.due?dayDiff(parseYmd(d.due).getTime()):null,paying=dbPay&&dbPay.id===d.id;
+      var h='<div style="border-bottom:1px dashed var(--bd);padding:10px 0"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>'+esc(d.who)+'</b><div class="mu" style="font-size:.78rem">'+(d.c==='USD'?usd(d.a):bs(d.a))+' · desde '+shortDate(d.ts)+(d.n?' · '+esc(d.n):'')+'</div>'+
+        (d.due&&rem>0.004?'<div class="'+(dd<0?'bad':dd<=3?'warn':'mu')+'" style="font-size:.82rem">Vence '+shortDate(parseYmd(d.due).getTime())+' · '+whenTxt(dd)+'</div>':'')+'</div>'+
+        '<div style="text-align:right"><b>'+(rem>0.004?'Resta '+main:'✓ Saldada')+'</b><div class="mu" style="font-size:.78rem">'+(rem>0.004?eq:'')+'</div></div></div>'+
+        '<div class="bar" style="margin:8px 0 4px"><i style="width:'+pc.toFixed(1)+'%"></i></div>';
+      (d.ab||[]).forEach(function(x){h+='<div class="mu" style="font-size:.78rem;display:flex;justify-content:space-between;align-items:center"><span>↳ '+(d.t==='d'?'Pagaste ':'Te pagaron ')+(d.c==='USD'?usd(x.a):bs(x.a))+' · '+shortDate(x.ts)+'</span><button data-dabd="'+d.id+'|'+x.id+'" aria-label="Quitar abono" style="min-height:28px;min-width:28px;padding:0 6px;color:var(--rd)">✕</button></div>'});
+      h+='<div class="cu-btns">'+(rem>0.004?'<button data-dbpay="'+d.id+'">💵 '+(d.t==='d'?'Pagar':'Cobrar')+'</button>':'')+'<button data-dbdel="'+d.id+'" style="color:var(--rd)">🗑 Borrar</button></div>';
+      if(paying){
+        h+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)"><div class="row c2"><div><label for="dpAmt">Monto en '+(d.c==='USD'?'$':'Bs')+'</label><input id="dpAmt" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="dpAcc">'+(d.t==='d'?'Sale de':'Entra a')+'</label><select id="dpAcc"><option value="">Ninguna (no mueve saldos)</option>'+acctOpts(F,ld('cc_lastac')||'')+'</select></div></div>'+
+          '<div class="chips" style="margin-top:8px"><button class="chip" data-dball="'+d.id+'">Todo lo que resta ('+main+')</button></div><div class="row c2" style="margin-top:8px"><button class="p" data-dbok="'+d.id+'">Registrar</button><button data-dbx="1">Cancelar</button></div></div>';
+      }
+      return h+'</div>';
+    }
+    var mine=F.debts.filter(function(d){return d.t==='d'&&debtRem(d)>0.004}),owed=F.debts.filter(function(d){return d.t==='c'&&debtRem(d)>0.004}),closed=F.debts.filter(function(d){return debtRem(d)<=0.004});
+    o+='<div class="card"><strong>🔴 Yo debo</strong>'+(mine.length?mine.map(card).join(''):'<div class="mu" style="margin-top:6px">No debes nada. 🎉</div>')+'</div>';
+    o+='<div class="card"><strong>🟢 Me deben</strong>'+(owed.length?owed.map(card).join(''):'<div class="mu" style="margin-top:6px">Nadie te debe por ahora.</div>')+'</div>';
+    if(closed.length)o+='<details class="card"><summary>Saldadas ('+closed.length+')</summary>'+closed.map(card).join('')+'</details>';
+    var td=ymdK(new Date());
+    o+='<div class="card" id="dbForm"><strong>➕ Nueva deuda o cobro</strong><div class="seg" id="dbTypeSeg"><button data-dt="d"'+(dbType==='d'?' class="on"':'')+'>Yo debo</button><button data-dt="c"'+(dbType==='c'?' class="on"':'')+'>Me deben</button></div>'+
+      '<div class="row c2"><div><label for="dbWho">'+(dbType==='d'?'Se lo debo a':'Quién me debe')+'</label><input id="dbWho" maxlength="30" autocomplete="off" placeholder="Nombre"></div><div><label for="dbAmt">Monto</label><input id="dbAmt" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>'+
+      '<div class="row c2" style="margin-top:8px"><div><label for="dbCur">Moneda</label><select id="dbCur"><option value="USD">$ dólares</option><option value="VES">Bs bolívares</option></select></div><div><label for="dbDate">Desde</label><input id="dbDate" type="date" value="'+td+'"></div></div>'+
+      '<div class="row c2" style="margin-top:8px"><div><label for="dbDue">Vence (opcional)</label><input id="dbDue" type="date"></div><div><label for="dbAcc">'+(dbType==='d'?'El dinero entró a':'El dinero salió de')+'</label><select id="dbAcc"><option value="">Ninguna</option>'+acctOpts(F,'')+'</select></div></div>'+
+      '<div style="margin-top:8px"><label for="dbNote">Nota (opcional)</label><input id="dbNote" maxlength="40" autocomplete="off"></div>'+
+      '<div class="note">Si eliges una cuenta, el saldo se ajusta. Prestar o pedir prestado no cuenta como gasto ni ingreso.</div><button class="p" id="dbAdd" style="width:100%;margin-top:10px">Guardar</button></div>';
+    $('fz-deudas').innerHTML=o;
+  }
+  $('fz-deudas').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var d=b.dataset;
+    if(d.dt){dbType=d.dt;fzDeudas();return}
+    if(b.id==='dbAdd'){
+      var snap=fzSnap(),dv=$('dbDate').value,dd=debtCreate({t:dbType,who:$('dbWho').value,a:num($('dbAmt').value),c:$('dbCur').value,ts:dv?new Date(dv+'T12:00:00').getTime():Date.now(),due:$('dbDue').value,n:$('dbNote').value,acc:$('dbAcc').value});
+      if(dd){fzRender();dueRender();toast('✓ Guardado: '+dd.who,function(){fzUndo(snap)})}
+      return;
+    }
+    if(d.dbpay){dbPay={id:d.dbpay};fzDeudas();var f=$('dpAmt');if(f)f.focus();return}
+    if(d.dbx){dbPay=null;fzDeudas();return}
+    if(d.dball){var F=getFZ(),x=F.debts.filter(function(z){return z.id===d.dball})[0];if(x){$('dpAmt').value=String(Math.round(debtRem(x)*100)/100).replace('.',',')}return}
+    if(d.dbok){
+      var snap2=fzSnap(),res=debtPay(d.dbok,num($('dpAmt').value),$('dpAcc').value);
+      if(res){dbPay=null;fzRender();dueRender();toast(res.full?'🎉 Saldada por completo':'✓ Registrado: '+(res.use>0?String(Math.round(res.use*100)/100).replace('.',','):''),function(){fzUndo(snap2)})}
+      return;
+    }
+    if(d.dabd){
+      var p=d.dabd.split('|'),snap3=fzSnap(),F3=getFZ();
+      F3.debts.forEach(function(x){if(x.id===p[0]){x.ab=(x.ab||[]).filter(function(q){if(q.id===p[1]&&q.mv)F3.mov=F3.mov.filter(function(m){return m.id!==q.mv});return q.id!==p[1]})}});
+      saveFZ(F3);fzRender();toast('Abono quitado',function(){fzUndo(snap3)});return;
+    }
+    if(d.dbdel){
+      var snap4=fzSnap(),F4=getFZ(),dx=F4.debts.filter(function(x){return x.id===d.dbdel})[0];if(!dx)return;
+      F4.mov=F4.mov.filter(function(m){return m.did!==dx.id});F4.debts=F4.debts.filter(function(x){return x.id!==dx.id});
+      saveFZ(F4);fzRender();dueRender();toast('“'+dx.who+'” borrado',function(){fzUndo(snap4)});
+    }
+  });
+
+  /* ===== Metas de ahorro ===== */
+  function fzMetas(){
+    var F=getFZ(),r=num(rate.value),now=new Date(),rsv=goalsSaved(F);
+    var o='<div class="card"><strong>🎯 Reservado en tus metas</strong><div class="big" style="margin-top:6px">'+usd(rsv)+'</div>'+(r?'<div class="mu">≈ '+bs(rsv*r)+'</div>':'')+'<div class="mu" style="font-size:.78rem;margin-top:4px">Este dinero se resta de lo que figura como “libre” en el Resumen.</div></div>';
+    function card(g){
+      var pl=goalPlan(g,now),paying=gPay&&gPay.id===g.id;
+      var h='<div style="border-bottom:1px dashed var(--bd);padding:10px 0"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b>'+esc(g.n)+'</b><div class="mu" style="font-size:.78rem">Meta '+usd(g.t)+(g.due?' · para el '+shortDate(parseYmd(g.due).getTime()):'')+'</div></div><div style="text-align:right"><b>'+usd(pl.saved)+'</b><div class="mu" style="font-size:.78rem">'+fmt(pl.pct,0)+'%</div></div></div>'+
+        '<div class="bar" style="margin:8px 0 4px"><i style="width:'+pl.pct.toFixed(1)+'%"></i></div>';
+      if(pl.done&&!g.done)h+='<div class="ok" style="font-size:.85rem">🎉 ¡Alcanzaste tu meta!</div>';
+      else if(!pl.done){
+        h+='<div class="mu" style="font-size:.85rem">Faltan <b>'+usd(pl.left)+'</b>'+(r?' ≈ '+bs(pl.left*r):'')+'</div>';
+        if(pl.perWeek)h+='<div class="mu" style="font-size:.82rem">Para llegar a tiempo: <b>'+usd(pl.perWeek)+'</b> por semana o <b>'+usd(pl.perMonth)+'</b> por mes ('+pl.days+' días).</div>';
+        else if(pl.late)h+='<div class="bad" style="font-size:.82rem">La fecha ya pasó: ajústala o sigue aportando.</div>';
+      }
+      (g.aps||[]).slice(-3).reverse().forEach(function(x){h+='<div class="mu" style="font-size:.78rem;display:flex;justify-content:space-between;align-items:center"><span>↳ '+shortDate(x.ts)+' · '+usd(x.u)+'</span><button data-gpd="'+g.id+'|'+x.id+'" aria-label="Quitar aporte" style="min-height:28px;min-width:28px;padding:0 6px;color:var(--rd)">✕</button></div>'});
+      h+='<div class="cu-btns">'+(g.done?'':'<button data-gpay="'+g.id+'">➕ Aportar</button>')+'<button data-gdone="'+g.id+'">'+(g.done?'↩ Reabrir':'🏁 Completar')+'</button><button data-gdel="'+g.id+'" style="color:var(--rd)">🗑</button></div>';
+      if(paying)h+='<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)"><label for="gpAmt">Monto en $</label><input id="gpAmt" inputmode="decimal" autocomplete="off" placeholder="0">'+(pl.left>0?'<div class="chips" style="margin-top:8px"><button class="chip" data-gpall="'+g.id+'">Lo que falta ('+usd(pl.left)+')</button></div>':'')+'<div class="row c2" style="margin-top:8px"><button class="p" data-gpok="'+g.id+'">Guardar aporte</button><button data-gpx="1">Cancelar</button></div></div>';
+      return h+'</div>';
+    }
+    var act=F.goals.filter(function(g){return !g.done}),dn=F.goals.filter(function(g){return g.done});
+    o+='<div class="card"><strong>Tus metas</strong>'+(act.length?act.map(card).join(''):'<div class="mu" style="margin-top:6px">Aún no tienes metas activas. Crea la primera abajo: vacaciones, un celular, tu fondo de emergencia…</div>')+'</div>';
+    if(dn.length)o+='<details class="card"><summary>Completadas ('+dn.length+')</summary>'+dn.map(card).join('')+'</details>';
+    o+='<div class="card" id="glForm"><strong>➕ Nueva meta</strong><div style="margin-top:8px"><label for="glN">¿Para qué ahorras?</label><input id="glN" maxlength="30" autocomplete="off" placeholder="Ej: Vacaciones, Celular nuevo"></div>'+
+      '<div class="row c2" style="margin-top:8px"><div><label for="glT">Cuánto necesitas ($)</label><input id="glT" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="glS0">Ya tienes ($)</label><input id="glS0" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>'+
+      '<div style="margin-top:8px"><label for="glDue">Fecha objetivo (opcional)</label><input id="glDue" type="date"></div><button class="p" id="glAdd" style="width:100%;margin-top:10px">Crear meta</button>'+
+      '<button id="glEmerg" style="width:100%;margin-top:8px">🛟 Crear fondo de emergencia (3 meses de gastos)</button></div>';
+    $('fz-metas').innerHTML=o;
+  }
+  function glEmergTarget(){
+    var F=getFZ(),H=getHist(),now=new Date(),sum=0,cnt=0;
+    for(var i=1;i<=3;i++){var mm=now.getMonth()-i,yy=now.getFullYear();while(mm<0){mm+=12;yy--}var d=fzMonthData(F,H,yy,mm,'flujo');if(d.gas>0){sum+=d.gas;cnt++}}
+    if(cnt)return {t:sum/cnt*3,base:'el promedio de tus últimos '+cnt+(cnt>1?' meses':' mes')};
+    var r=num(rate.value),fx=0;F.fx.forEach(function(f){if(f.on===false)return;var m=f.fr==='m'?1:f.fr==='q'?2:f.fr==='w'?4.33:1/12;fx+=fxToUsd(f,r)*m});
+    return fx>0?{t:fx*3,base:'tus gastos fijos'}:null;
+  }
+  $('fz-metas').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var d=b.dataset,pr=function(t){return t.split('|')};
+    if(b.id==='glAdd'){
+      var n=$('glN').value.trim().slice(0,30),t=num($('glT').value);
+      if(!n){toast('Ponle un nombre a la meta');return}
+      if(!(t>0)){toast('Escribe cuánto necesitas');return}
+      var snap=fzSnap(),F=getFZ();F.goals.push({id:'g'+Date.now().toString(36),n:n,t:t,s0:num($('glS0').value),due:$('glDue').value||'',aps:[],done:false});saveFZ(F);fzRender();toast('✓ Meta “'+n+'” creada',function(){fzUndo(snap)});return;
+    }
+    if(b.id==='glEmerg'){
+      var em=glEmergTarget();if(!em){toast('Registra tus gastos o tus gastos fijos primero para calcularlo');return}
+      var snap5=fzSnap(),F5=getFZ();F5.goals.push({id:'g'+Date.now().toString(36),n:'Fondo de emergencia',t:Math.round(em.t),s0:0,due:'',aps:[],done:false});saveFZ(F5);fzRender();
+      toast('✓ Fondo de emergencia: '+usd(Math.round(em.t))+' (según '+em.base+')',function(){fzUndo(snap5)});return;
+    }
+    if(d.gpay){gPay={id:d.gpay};fzMetas();var f=$('gpAmt');if(f)f.focus();return}
+    if(d.gpx){gPay=null;fzMetas();return}
+    if(d.gpall){var F6=getFZ(),g6=F6.goals.filter(function(z){return z.id===d.gpall})[0];if(g6)$('gpAmt').value=String(Math.round(goalPlan(g6,new Date()).left*100)/100).replace('.',',');return}
+    if(d.gpok){
+      var u=num($('gpAmt').value);if(!(u>0)){toast('Escribe el monto');return}
+      var snap6=fzSnap(),g=goalAport(d.gpok,u);gPay=null;fzRender();
+      toast('✓ '+usd(u)+' ahorrados'+(g&&goalPlan(g,new Date()).done?' · ¡meta alcanzada! 🎉':''),function(){fzUndo(snap6)});return;
+    }
+    if(d.gpd){var p=pr(d.gpd),snap7=fzSnap(),F7=getFZ();F7.goals.forEach(function(g){if(g.id===p[0])g.aps=(g.aps||[]).filter(function(x){return x.id!==p[1]})});saveFZ(F7);fzRender();toast('Aporte quitado',function(){fzUndo(snap7)});return}
+    if(d.gdone){var snap8=fzSnap(),F8=getFZ();F8.goals.forEach(function(g){if(g.id===d.gdone)g.done=!g.done});saveFZ(F8);fzRender();toast('Listo',function(){fzUndo(snap8)});return}
+    if(d.gdel){var snap9=fzSnap(),F9=getFZ(),gx=F9.goals.filter(function(g){return g.id===d.gdel})[0];F9.goals=F9.goals.filter(function(g){return g.id!==d.gdel});saveFZ(F9);fzRender();toast('Meta “'+(gx?gx.n:'')+'” borrada',function(){fzUndo(snap9)})}
+  });
+
   /* ===== Navegación por pestañas ===== */
   var TABS=['comprar','pagar','cuotas','finanzas','mas'];
   function toast(t,undo){
@@ -2594,8 +2988,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='4.1';
+  var APP_VERSION='4.2';
   var CHANGELOG=[
+    ['4.2','Deudas y cobros con abonos, metas de ahorro con plan semanal y fondo de emergencia, y registro por voz o texto de gastos, ingresos, deudas y ahorros.'],
     ['4.1','Gastos fijos y recurrentes en Finanzas: calendario de pagos, pago con un toque, aviso al abrir la app y recordatorios para el calendario del teléfono.'],
     ['4.0','Nueva pestaña Finanzas: control de gastos personales con resumen del mes, movimientos de gastos e ingresos, cuentas con saldos y cambios de divisas. El historial de compras pasa a ser una sección de Finanzas.'],
     ['3.4','Guardar la compra con dos botones claros (con Cashea o pago normal): al guardar con Cashea se registran las cuotas pendientes y se abre la pestaña Cuotas.'],
