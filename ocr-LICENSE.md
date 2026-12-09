@@ -1,4 +1,4 @@
-<!-- Lector de facturas (v4.4): ocr-tesseract.min.js y ocr-worker.min.js son tesseract.js 7.0.0, ocr-core-simd.wasm.js y ocr-core.wasm.js son tesseract.js-core 7.0.0, y spa.traineddata.gz es el modelo de español de Tesseract (4.0.0_best_int). Todos con licencia Apache 2.0, que sigue abajo. -->
+<!-- Lector de facturas (v4.4): ocr-tesseract.min.js y ocr-worker.min.js son tesseract.js 7.0.0, ocr-core-simd.wasm.js y ocr-core.wasm.js son tesseract.js-core 7.0.0, y spa.traineddata es el modelo de español de Tesseract (4.0.0_best_int). Todos con licencia Apache 2.0, que sigue abajo. -->
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/

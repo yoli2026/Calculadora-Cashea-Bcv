@@ -391,7 +391,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <img id="scImg" alt="Foto de la factura" hidden style="display:block;max-width:100%;max-height:220px;margin:8px auto 0;border-radius:10px;border:1px solid var(--bd)">
   <div id="scConfirm"></div>
   <details id="scText" hidden style="margin-top:8px"><summary class="mu" style="font-size:.8rem">Ver el texto leído</summary><pre id="scRaw" style="white-space:pre-wrap;font-size:.72rem;max-height:200px;overflow:auto;margin:6px 0 0"></pre></details>
-  <div class="mu" style="font-size:.75rem;margin-top:8px">La lectura se hace dentro de tu teléfono: la foto no sale de él y no se guarda. La primera vez se descarga el lector (unos 6 MB); después funciona sin internet. Consejo: foto de frente, con buena luz y la factura estirada.</div>
+  <div class="mu" style="font-size:.75rem;margin-top:8px">La lectura se hace dentro de tu teléfono: la foto no sale de él y no se guarda. La primera vez se descarga el lector (unos 7 MB); después funciona sin internet. Consejo: foto de frente, con buena luz y la factura estirada.</div>
 </details>
 <div id="fz-resumen"></div>
 <div id="fz-mov" hidden></div>
@@ -2888,18 +2888,23 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function scGetWorker(){
     if(scWorker)return scWorker;
     var base=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'');
+    var tmo,errMsg='',fail=null;
     scWorker=scLoadLib().then(function(){
-      return Tesseract.createWorker('spa',1,{
+      var cw=Tesseract.createWorker('spa',1,{
+        errorHandler:function(e){errMsg=String((e&&e.message)||e||'');if(fail)fail(new Error(errMsg))},
         workerPath:base+'ocr-worker.min.js',workerBlobURL:false,
         corePath:base+(scSimd()?'ocr-core-simd.wasm.js':'ocr-core.wasm.js'),
-        langPath:base.replace(/\/$/,''),
+        langPath:base.replace(/\/$/,''),gzip:false, // spa.traineddata sin comprimir: algunos teléfonos descomprimen el .gz al descargarlo
         logger:function(m){
           if(!scBusy)return;
           var p=Math.round((m.progress||0)*100);
           if(m.status==='recognizing text')scStatus('Leyendo la factura… '+p+'%');
-          else if(/load|initializ/.test(m.status||''))scStatus('Preparando el lector (la primera vez descarga unos 6 MB y luego funciona sin internet)… '+p+'%');
+          else if(/load|initializ/.test(m.status||''))scStatus('Preparando el lector (la primera vez descarga unos 7 MB y luego funciona sin internet)… '+p+'%');
         }
       });
+      // si un archivo del lector falta o no llega, no esperar para siempre
+      var limit=new Promise(function(_,ko){fail=ko;tmo=setTimeout(function(){ko(new Error(errMsg||'el lector no terminó de cargar; revisa la conexión o que estén subidos los archivos ocr-*.js y spa.traineddata'))},180000)});
+      return Promise.race([cw,limit]).then(function(w){clearTimeout(tmo);return w},function(e){clearTimeout(tmo);cw.then(function(w){w.terminate()},function(){});throw e});
     }).catch(function(e){scWorker=null;throw e});
     return scWorker;
   }
@@ -2949,7 +2954,8 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       else scStatus('Esto fue lo que leí. Revísalo, sobre todo el monto, y confirma:');
     }).catch(function(e){
       scBusy=false;
-      scStatus(navigator.onLine===false?'Para la primera lectura necesitas internet (se descarga el lector una sola vez). Luego funciona sin conexión.':'No se pudo leer la foto. Intenta de nuevo con otra foto.',1);
+      var det=String((e&&e.message)||e||'').slice(0,120);
+      scStatus(navigator.onLine===false?'Para la primera lectura necesitas internet (se descarga el lector una sola vez). Luego funciona sin conexión.':'No se pudo leer la foto. Intenta de nuevo con otra foto.'+(det?' (Detalle: '+det+')':''),1);
     });
   }
   function scRemember(c){
@@ -3406,8 +3412,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='4.4';
+  var APP_VERSION='4.4.1';
   var CHANGELOG=[
+    ['4.4.1','Corrección del escáner de facturas: el lector de español ya carga bien en todos los teléfonos. Si algo falla, el aviso muestra el detalle.'],
     ['4.4','Escanear facturas en Finanzas: con una foto la app lee el total, la fecha y el comercio, sugiere la categoría (y recuerda la de cada comercio) y registra el gasto después de que lo confirmas. Funciona sin internet tras la primera descarga.'],
     ['4.3.1','Corrección: los montos escritos con punto de miles (1.250 o 1.250,50) ya se leen bien. Mejoras al abrir sin señal y ícono para iPhone.'],
     ['4.3','Reportes en Finanzas: informe del mes y del año con gráficos, cierre de mes, comparación con el mes anterior, exportación a imagen, CSV y PDF.'],

@@ -1,4 +1,4 @@
-const V='cc-v4.4';
+const V='cc-v4.4.1';
 const OCR='cc-ocr-7.0.0'; // lector de facturas: se guarda aparte y no se borra al cambiar de versión
 const ASSETS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
@@ -8,7 +8,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin)return; // las APIs de la tasa no se tocan
-  if(/\/(ocr-[^\/]+\.js|spa\.traineddata\.gz)$/.test(u.pathname)){ // lector de facturas: pesado y no cambia, primero la copia guardada
+  if(/\/(ocr-[^\/]+\.js|spa\.traineddata(\.gz)?)$/.test(u.pathname)){ // lector de facturas: pesado y no cambia, primero la copia guardada
     e.respondWith(caches.open(OCR).then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}))));
     return;
   }
