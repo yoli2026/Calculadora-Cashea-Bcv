@@ -45,6 +45,7 @@ button.p{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight
 .qty span{min-width:26px;text-align:center;font-weight:600}
 .sub{font-size:.8rem;color:var(--mu);margin-top:6px;min-height:1em}
 .mu{color:var(--mu);font-size:.85rem}
+.ic{width:1.25em;height:1.25em;margin-right:7px;vertical-align:-.25em;flex:none}
 .big{font-size:1.2rem;font-weight:700;color:var(--ac);overflow-wrap:anywhere}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .cmp .card{margin:0;padding:12px}
@@ -382,9 +383,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <div id="vcConfirm"></div>
   <div class="mu" style="font-size:.75rem;margin-top:8px">El dictado lo hace el servicio de voz de tu teléfono y suele necesitar internet. La app no guarda el audio. Siempre te muestro lo entendido para que lo confirmes antes de guardar.</div>
 </details>
-<details class="card" id="scCard"><summary>📷 Escanear factura</summary>
+<details class="card" id="scCard"><summary><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></svg>Escanear factura</summary>
   <div class="mu" style="margin:8px 0">Toma una foto de la factura o elige una de tu galería. Leo el total, la fecha y el comercio, y te muestro el gasto para que lo revises antes de guardarlo.</div>
-  <div class="row c2"><button class="p" id="scCam">📷 Tomar foto</button><button id="scGal">🖼️ Galería</button></div>
+  <div class="row c2"><button class="p" id="scCam"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></svg>Tomar foto</button><button id="scGal"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>Galería</button></div>
   <input type="file" id="scFileCam" accept="image/*" capture="environment" hidden>
   <input type="file" id="scFileGal" accept="image/*" hidden>
   <div id="scStatus" class="mu" style="margin-top:6px;font-size:.82rem"></div>
@@ -1265,7 +1266,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'finanzas',sub:'mov',el:function(){return $('fz-mov')},t:'🧾 Movimientos',d:'Anota cualquier gasto o ingreso: monto, cuenta, categoría y fecha. La app guarda la tasa del día para que tus totales en $ y en Bs sean siempre correctos.'},
     {tab:'finanzas',sub:'cuentas',el:function(){return $('fz-cuentas')},t:'🏦 Cuentas',d:'Crea tus cuentas (efectivo en $, efectivo en Bs, banco…) con su saldo y registra los cambios de divisas con la tasa real que usaste.'},
     {tab:'finanzas',sub:'resumen',el:function(){return $('vcCard')},t:'🎤 Registrar por voz',d:'Di o escribe una frase como “gasté 20 dólares en gasolina” o “le debo 50 dólares a Pedro”. La app entiende el monto, el tipo y la categoría, te lo muestra para que lo confirmes y lo guarda. El dictado suele necesitar internet; escribir funciona sin conexión.'},
-    {tab:'finanzas',sub:'resumen',el:function(){return $('scCard')},t:'📷 Escanear factura',d:'Toma una foto de una factura o elígela de la galería. La app lee el total, la fecha y el comercio, sugiere la categoría y te muestra el gasto para que lo confirmes. Todo se hace en tu teléfono; la primera vez descarga el lector y luego funciona sin internet.'},
+    {tab:'finanzas',sub:'resumen',el:function(){return $('scCard')},t:'Escanear factura',d:'Toma una foto de una factura o elígela de la galería. La app lee el total, la fecha y el comercio, sugiere la categoría y te muestra el gasto para que lo confirmes. Todo se hace en tu teléfono; la primera vez descarga el lector y luego funciona sin internet.'},
     {tab:'finanzas',sub:'deudas',el:function(){return $('fz-deudas')},t:'🤝 Deudas y cobros',d:'Anota lo que debes y lo que te deben, con abonos. Si eliges una cuenta, el saldo se ajusta. Prestar o pedir prestado no cuenta como gasto ni ingreso.'},
     {tab:'finanzas',sub:'metas',el:function(){return $('fz-metas')},t:'🎯 Metas de ahorro',d:'Crea metas con su monto y fecha. La app te dice cuánto ahorrar por semana o por mes para llegar a tiempo, y reserva ese dinero para que no lo cuentes como libre.'},
     {tab:'finanzas',sub:'fijos',el:function(){return $('fz-fijos')},t:'📅 Gastos fijos',d:'Registra lo que pagas cada mes o cada semana (alquiler, internet, luz…). Ves un calendario con los vencimientos, pagas con un toque (se anota solo como gasto), y la app te avisa al abrir y puede mandar recordatorios a tu calendario.'},
@@ -2234,7 +2235,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
           return;
         }
         var cl=fLabel(m.cat,m.t==='i'?ICATS:FCATS),main=m.c==='USD'?usd(m.a):bs(m.a),alt=m.c==='USD'?(m.r?'≈ '+bs(m.u*m.r):''):'≈ '+usd(m.u);
-        o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+cl+'</b><div class="mu" style="font-size:.78rem">'+shortDate(m.ts)+' · '+esc(a?a.n:'—')+(m.n?' · '+esc(m.n):'')+'</div></div><div style="text-align:right"><b class="'+(m.t==='i'?'ok':'bad')+'">'+(m.t==='i'?'+ ':'− ')+main+'</b><div class="mu" style="font-size:.78rem">'+alt+'</div></div><button data-mvdel="'+m.id+'" aria-label="Eliminar" style="min-width:40px;padding:0;color:var(--rd)">✕</button></div>';
+        o+='<div class="hrow"><div style="flex:1;min-width:0"><b>'+cl+'</b><div class="mu" style="font-size:.78rem">'+shortDate(m.ts)+' · '+esc(a?a.n:'—')+(m.n?' · '+esc(m.n):'')+'</div>'+(m.it?'<details><summary class="mu" style="font-size:.74rem;cursor:pointer">🧾 Productos</summary><div class="mu" style="font-size:.74rem;white-space:pre-line">'+esc(m.it)+'</div></details>':'')+'</div><div style="text-align:right"><b class="'+(m.t==='i'?'ok':'bad')+'">'+(m.t==='i'?'+ ':'− ')+main+'</b><div class="mu" style="font-size:.78rem">'+alt+'</div></div><button data-mvdel="'+m.id+'" aria-label="Eliminar" style="min-width:40px;padding:0;color:var(--rd)">✕</button></div>';
       });
       o+='</div>';
     }
@@ -2659,73 +2660,173 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   /*SC-START*/
   // Lectura de facturas: convierte el texto leído por el OCR en un gasto sugerido
   function scAmt(s){
-    s=String(s).replace(/\s+/g,'').replace(/[Oo]/g,'0');
+    s=String(s).replace(/\s+/g,'');
     var m=/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:([.,])(\d{1,2}))?$/.exec(s);
     if(!m)return null;
-    var ip=m[1],dec=m[3]||'';
-    // "1.234" sin decimales: si el grupo final tiene 3 dígitos es separador de miles
-    var v=parseFloat(ip.replace(/[.,]/g,'')+(dec?'.'+dec:''));
+    var v=parseFloat(m[1].replace(/[.,]/g,'')+(m[3]?'.'+m[3]:''));
     return isNaN(v)?null:v;
   }
+  // arregla montos partidos por espacios ("1.394 ,56") y letras que el OCR confunde con dígitos
+  function scFix(line){
+    var l=String(line).replace(/(\d)\s*([.,])\s*(\d)/g,'$1$2$3').replace(/(\d)\s*([.,])\s*(\d)/g,'$1$2$3');
+    return l.replace(/\S+/g,function(t){
+      var core=t.replace(/^(bs\.?s?\.?|bsd|ves|\$|usd|ref|us\$)(?=[\dOoIl|SB])/i,'');
+      if(core===t&&!/[\dOoIl|SB]/.test(t))return t;
+      var m=/^([^\dOoIl|SB]*)([\dOoIl|SB.,]+)([^\dOoIl|SB.,]*)$/.exec(core);
+      if(!m)return t;
+      var body=m[2],digs=(body.match(/\d/g)||[]).length;
+      if(digs<1||!/[.,]\d{1,2}$/.test(body)&&!/^\d+$/.test(body))return t;
+      if(digs<2&&/[OoIl|SB]/.test(body))return t;
+      return m[1]+body.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8')+m[3];
+    });
+  }
   function scNums(line){
-    var out=[],re=/(\d[\d.,]*\d|\d)/g,m;
-    while((m=re.exec(line))){var v=scAmt(m[0]);if(v!=null)out.push({v:v,raw:m[0],i:m.index})}
+    var out=[],re=/\S+/g,m;line=scFix(line);
+    while((m=re.exec(line))){
+      var t=m[0].replace(/^(bs\.?s?\.?|bsd|ves|\$|usd|ref|us\$)/i,'').replace(/^[^\d]+|[^\d]+$/g,'');
+      if(!t)continue;
+      var v=scAmt(t);if(v!=null)out.push({v:v,raw:t,i:m.index,dec:/[.,]\d{1,2}$/.test(t)})
+    }
     return out;
   }
-  var SC_STORE=[['salud',/\b(farmatodo|locatel|farmacia|farmacias|drogueria|saas|farmahorro|clinica|laboratorio)\b/],['comida',/\b(automercado|supermercado|supermercados|bodegon|mercado|madeirense|plaza ?s|excelsior|gama|forum|luvebras|panaderia|charcuteria|carniceria|frigorifico|restaurant|restaurante|pizzeria|arepera|fruteria|licoreria|mcdonald|burger|pollo|cafe|cafeteria|tienda daka)\b/],['transporte',/\b(estacion de servicio|e\/s|pdv|gasolina|combustible|autopartes|repuestos|cauchos|lubricantes|taller)\b/],['servicios',/\b(cantv|digitel|movistar|movilnet|corpoelec|hidrocapital|inter|netuno|simple tv|condominio)\b/],['hogar',/\b(ferreteria|epa|ferre|tienda epa|traki|daka|hogar|muebles|electrodomesticos|limpieza)\b/],['ropa',/\b(zapateria|boutique|calzados|ropa|traki|beco|zara)\b/],['educacion',/\b(libreria|papeleria|colegio|universidad|instituto)\b/]];
+  var SC_STORE=[['salud',/\b(farmatodo|locatel|farmacia|farmacias|drogueria|saas|farmahorro|clinica|laboratorio|botica)\b/],['comida',/\b(automercado|supermercado|supermercados|bodegon|bodega|abasto|mercado|madeirense|plazas|plaza s|excelsior|gama|forum|luvebras|panaderia|charcuteria|carniceria|frigorifico|restaurant|restaurante|pizzeria|arepera|fruteria|licoreria|mcdonald|burger|pollo|cafe|cafeteria|hipermercado|minimarket|mini market|el patio|unicasa|cada)\b/],['transporte',/\b(estacion de servicio|e\/s|pdv|gasolina|combustible|autopartes|repuestos|cauchos|lubricantes|taller|parking|estacionamiento)\b/],['servicios',/\b(cantv|digitel|movistar|movilnet|corpoelec|hidrocapital|inter|netuno|simple tv|condominio)\b/],['hogar',/\b(ferreteria|epa|ferre|tienda epa|hogar|muebles|electrodomesticos|limpieza)\b/],['ropa',/\b(zapateria|boutique|calzados|ropa|traki|beco|zara|tienda de ropa)\b/],['educacion',/\b(libreria|papeleria|colegio|universidad|instituto)\b/]];
+  function scLev(a,b){
+    var m=a.length,n=b.length,i,j,p=[],c;if(Math.abs(m-n)>3)return 9;
+    for(j=0;j<=n;j++)p[j]=j;
+    for(i=1;i<=m;i++){c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));p=c}
+    return p[n];
+  }
+  function scCompact(t){return vcNorm(t).replace(/[^a-z]/g,'')}
+  var SC_CHAINS=['Farmatodo','Locatel','Farmahorro','Farmacias SAAS',"Plaza's",'Automercado Plazas','Excelsior Gama','Central Madeirense','Madeirense','Luvebras','Unicasa','Makro','Traki','Daka','Beco','PriceSmart','Mercado Cada','Bodegon','Panaderia','Charcuteria','Carniceria','Ferreteria','Farmacia','Supermercado','Abasto','Licoreria','Minimarket','Restaurante','Estacion de Servicio'];
+  var SC_CH_C=SC_CHAINS.map(scCompact);
+  function scChain(line){
+    var c=scCompact(line);if(c.length<5)return '';
+    for(var i=0;i<SC_CH_C.length;i++){
+      var k=SC_CH_C[i],tol=Math.max(1,Math.round(k.length*0.2));
+      if(c.length<k.length-1)continue;
+      var d=scLev(c.slice(0,k.length),k);
+      if(d>tol||c.length>k.length+14)continue;
+      if(d===0)return line;
+      var words=line.split(/\s+/),acc='',ix=0;
+      while(ix<words.length&&scCompact(acc).length<k.length-1)acc+=words[ix++];
+      var rest=words.slice(ix).join(' ');
+      return SC_CHAINS[i]+(rest?' '+rest:'');
+    }
+    return '';
+  }
+  var SC_KW=['subtotal','subttl','total','efectivo','puntodeventa','cambio','pagado','vuelto','baseimponible','tarjeta','descuento','totalapagar'];
+  function scIsKw(name){
+    var c=scCompact(name);if(c.length<3)return true;
+    for(var i=0;i<SC_KW.length;i++){var k=SC_KW[i];if(scLev(c.slice(0,k.length),k)<=Math.floor(k.length/4))return true}
+    return false;
+  }
+  var SC_NOITEM=/tota|t0ta|pagad|subt|\biva\b|\bbi\b|base|impon|exent|efectiv|cambio|vuelto|tarjeta|debito|credito|punto|descuento|\bdesc\b|igtf|pago|tasa|bcv|monto|cantidad|articulos|items|recibido|transf|fecha|hora|\brif\b|factura|control|caja|cajero|cliente|telf|\bci\b|cedula|serial|\bmh\b|imprenta|\bnro\b|seniat|redondeo|propina|saldo|pagar|dolar|referencia|\bref\b|usd|bolivar/;
+  function scTotals(lines,N){
+    var best=null,n=N.length;
+    for(var i=0;i<n;i++){
+      var t=N[i];
+      if(!/\bt[o0]t[a4][l1i]\b|\bmonto (total|a pagar)\b|\ba pagar\b|\bimporte\b|\bneto a pagar\b/.test(t))continue;
+      if(/sub ?-?tota|subttl|subt\b|total (de )?(items|articulos|art|unidades|cant|lineas|productos)|tota[l1i] (iva|exento|impuesto|base|descuento|desc|pagado|cambio|vuelto)|cantidad|ahorro|descuento/.test(t))continue;
+      var jn=function(x){return x.replace(/(\d)\s(\d{2})\s*$/,'$1,$2')};
+      var src=jn(lines[i]),srcN=t,nums=scNums(src).filter(function(x){return src.charAt(x.i+x.raw.length)!=='%'});
+      if(!nums.length&&i+1<n){src=jn(lines[i+1]);srcN=N[i+1];nums=scNums(src).filter(function(x){return src.charAt(x.i+x.raw.length)!=='%'});if(nums.length&&/iva|base|\bbi\b/.test(srcN))nums=[]}
+      if(!nums.length)continue;
+      var hasUsd=/\$|\busd\b|\bref\b|\bdivisa/.test(srcN+' '+t),hasBs=/\bbs\b|\bbs\.|bss|bsd|bolivar|\bves\b|\bved\b/.test(srcN+' '+t);
+      var pick=nums[nums.length-1],cur='';
+      if(nums.length>1&&hasUsd&&hasBs){pick=nums.reduce(function(a,b){return b.v>a.v?b:a});cur='VES'}
+      else cur=hasUsd&&!hasBs?'USD':hasBs?'VES':'';
+      var score=(/\bpagar\b/.test(t)?3:0)+(/^\W*t[o0]t[a4][l1i]\b/.test(t)?2:0)+(cur==='VES'?1:0)+(pick.dec?1:0)+i/n;
+      if(!best||score>best.score||(score===best.score&&pick.v>best.v))best={v:pick.v,cur:cur,score:score,kw:true};
+    }
+    return best;
+  }
+  function scItems(lines,N){
+    var out=[],n=lines.length;
+    for(var i=0;i<n;i++){
+      var t=N[i];if(SC_NOITEM.test(t))continue;
+      var fx=scFix(lines[i]).replace(/\s+[A-Za-z]\s*$/,'').replace(/\s*\([A-Za-z]\)\s*$/,'');
+      var nums=scNums(fx);if(!nums.length)continue;
+      var last=nums[nums.length-1];
+      if(!last.dec||fx.slice(last.i+last.raw.length).replace(/[^\w]/g,'').length>2)continue;
+      var name=fx.slice(0,nums[0].i>0?nums[0].i:fx.length).replace(/\b\d+\s*[xX*]\s*$/,'').trim();
+      var hadName=/[A-Za-zÁÉÍÓÚÑáéíóúñ]{3}/.test(name);
+      if(!hadName&&i>0){ // formato en dos líneas: nombre arriba, "2 x 105,15  210,30" abajo
+        var pn=N[i-1];
+        if(!SC_NOITEM.test(pn)&&!scNums(lines[i-1]).some(function(x){return x.dec})&&/[a-z]{3}/.test(pn))name=lines[i-1].trim();
+        else if(!SC_NOITEM.test(pn)&&/[a-z]{3}/.test(pn)&&out.length&&out[out.length-1].src===i-1)continue;
+      }
+      name=name.replace(/\(\s*[A-Za-z]\s*\)/g,'').replace(/\s+[A-Za-z]\s*$/,'').replace(/^[\d\-\.\s#]{2,}(?=[A-Za-z])/,'').replace(/[^\wÁÉÍÓÚÑáéíóúñ%&.,'\/\- ]/g,'').replace(/\s+/g,' ').trim();
+      if((name.match(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/g)||[]).length<3||scIsKw(name))continue;
+      out.push({n:name.slice(0,34),p:last.v,src:i});
+      if(out.length>=40)break;
+    }
+    return out;
+  }
   function scParse(text,today){
     today=today||new Date();
-    var lines=String(text).split(/\r?\n/).map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(function(l){return l.length});
+    var lines=String(text).split(/\r?\n/).map(function(l){return l.replace(/\s+/g,' ').replace(/[|_]{1,}/g,' ').trim()}).filter(function(l){return l.length});
     var N=lines.map(function(l){return vcNorm(l)});
     var all=N.join('\n');
-    var res={ok:true,t:'g',a:0,cur:'',cat:'otros',note:'',store:'',dateStr:'',src:'scan'};
-    // total
-    var best=null;
-    for(var i=0;i<N.length;i++){
-      var n=N[i];
-      if(!/\btota[l1]\b|\bt0tal\b|\bmonto a pagar\b|\ba pagar\b|\bneto\b/.test(n))continue;
-      if(/sub ?-?tota|subttl|total (de )?(items|articulos|art|unidades|cant)|tota[l1] (iva|exento|impuesto|base)|cantidad/.test(n))continue;
-      var nums=scNums(lines[i]).filter(function(x){return !/%/.test(lines[i].slice(x.i+x.raw.length,x.i+x.raw.length+1))});
-      var src=lines[i],srcN=n;
-      if(!nums.length&&i+1<lines.length){nums=scNums(lines[i+1]);src=lines[i+1];srcN=N[i+1]}
-      if(!nums.length)continue;
-      var v=nums[nums.length-1].v;
-      var cur=/\$|\busd\b|\bref\b|\bdivisa/.test(srcN)?'USD':(/\bbs\b|\bbs\.|bs\.?s|bolivar|\bves\b/.test(srcN)?'VES':'');
-      var score=(/\bpagar\b/.test(n)?3:0)+(/^\W*total\b/.test(n)?2:0)+(cur==='VES'?1:0);
-      if(!best||score>best.score||(score===best.score&&v>best.v))best={v:v,cur:cur,score:score};
-    }
+    var res={ok:true,t:'g',a:0,cur:'',cat:'otros',note:'',store:'',dateStr:'',items:'',src:'scan',kw:false,nIt:0};
+    var best=scTotals(lines,N);
     if(!best){
-      // sin línea de total: el monto con decimales más grande
-      var mx=0;N.forEach(function(n,k){if(/rif|telf|tel\b|fecha|hora|factura|nro|n°|caja|cajero|serial|ci\b|c\.i/.test(n))return;scNums(lines[k]).forEach(function(x){if(/[.,]\d{2}$/.test(x.raw)&&x.v>mx)mx=x.v})});
-      if(mx>0)best={v:mx,cur:''};
+      // sin línea de total: el monto con decimales más grande de la parte baja (sin RIF, teléfonos, números de factura)
+      var mx=0,start=Math.floor(lines.length*0.3);
+      N.forEach(function(n,k){if(k<start)return;if(/rif|telf|tel\b|fecha|hora|factura|nro|n°|caja|cajero|serial|\bci\b|c\.i|control|efectivo|recibido|cambio|vuelto|punto|tarjeta|iva|\bbi\b|base|subt/.test(n))return;scNums(lines[k]).forEach(function(x){if(x.dec&&x.v>mx)mx=x.v})});
+      if(!mx)N.forEach(function(n,k){if(/rif|telf|tel\b|fecha|hora|factura|nro|serial|control/.test(n))return;scNums(lines[k]).forEach(function(x){if(x.dec&&x.v>mx)mx=x.v})});
+      if(mx>0)best={v:mx,cur:'',kw:false};
     }
-    if(best){res.a=Math.round(best.v*100)/100;res.cur=best.cur}
+    if(best){res.a=Math.round(best.v*100)/100;res.cur=best.cur;res.kw=!!best.kw}
     if(!res.cur){
-      var hasUsd=/\busd\b|\$|\bref\b/.test(all),hasBs=/\bbs\b|\bbs\.|bolivar|\bves\b|seniat|\brif\b|\bj-?\d/.test(all);
+      var hasUsd=/\busd\b|\$|\bref\b/.test(all),hasBs=/\bbs\b|\bbs\.|bolivar|\bves\b|seniat|\brif\b|\bj-?\d|\biva\b/.test(all);
       res.cur=hasBs||!hasUsd?'VES':'USD';
     }
-    // fecha (dd/mm/aaaa)
-    var dRe=/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})\b/,dt=null;
-    var order=[];N.forEach(function(n,k){if(/fecha|emision/.test(n))order.unshift(k);else order.push(k)});
+    // fecha: dd/mm/aaaa, dd-mm-aa, 08 dic 2026, 2026-12-08
+    var MES={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,set:9,oct:10,nov:11,dic:12};
+    function mkDate(d,mo,y){
+      if(y<100)y+=2000;if(d>31&&d<100)d=d%10;if(mo>12&&mo<100)mo=mo%10;if(d<1||d>31||mo<1||mo>12||y<2015)return null;
+      var c=new Date(y,mo-1,d,12);if(c.getMonth()!==mo-1||c-today>2*864e5)return null;return c;
+    }
+    var dt=null,order=[];N.forEach(function(n,k){if(/fecha|emision|emitid/.test(n))order.unshift(k);else order.push(k)});
     for(var o=0;o<order.length&&!dt;o++){
-      var dm=dRe.exec(lines[order[o]]);if(!dm)continue;
-      var d=+dm[1],mo=+dm[2],y=+dm[3];if(y<100)y+=2000;
-      if(d<1||d>31||mo<1||mo>12||y<2015)continue;
-      var cand=new Date(y,mo-1,d,12);
-      if(cand.getMonth()!==mo-1)continue;
-      if(cand-today>2*864e5)continue;
-      dt=cand;
+      var ln=N[order[o]].replace(/(\d)o(\d)/g,'$10$2').replace(/(^|\D)o(\d)/g,'$10$2'),m;
+      if((m=/(\d{4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\b/.exec(ln)))dt=mkDate(+m[3],+m[2],+m[1]);
+      if(!dt&&(m=/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})\b/.exec(ln)))dt=mkDate(+m[1],+m[2],+m[3]);
+      if(!dt&&(m=/(\d{1,2})\s*[\/\-. ]?\s*(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*\.?\s*[\/\-. ]?\s*(\d{4}|\d{2})\b/.exec(ln)))dt=mkDate(+m[1],MES[m[2]],+m[3]);
     }
     if(dt){var q=function(x){return (x<10?'0':'')+x};res.dateStr=dt.getFullYear()+'-'+q(dt.getMonth()+1)+'-'+q(dt.getDate())}
-    // comercio: primera línea con nombre en la cabecera
-    for(var h=0;h<Math.min(8,lines.length);h++){
-      var hn=N[h],letters=(hn.match(/[a-z]/g)||[]).length;
-      if(letters<3||letters/hn.replace(/\s/g,'').length<0.6)continue;
-      if(/seniat|^\W*rif|\brif\b|factura|fecha|hora|telf|telefono|\bav\b|avenida|calle|direccion|sector|urb\b|zona postal|edo\b|estado|municipio|contribuyente|caja\b|cliente|c\.i|cedula|domicilio/.test(hn))continue;
-      res.store=lines[h].replace(/[^\wÁÉÍÓÚÑáéíóúñ&.'\- ]/g,'').trim().slice(0,40);
-      break;
+    // comercio
+    var BAD=/seniat|^\W*rif|\brif\b|factura|fecha|hora|telf|telefono|\bav\b|avenida|calle|direccion|sector|urb\b|urbanizacion|zona postal|edo\b|estado|municipio|contribuyente|caja\b|cliente|c\.i|cedula|domicilio|nota de|entrega|original|copia|control|serial|www\.|\.com|gracias|documento|pedido|orden|ticket|mesa|\bnro\b|n°|local|piso|centro comercial|c\.c\b|torre|edificio|carrera|zona|parroquia/;
+    function pickStore(max){
+      for(var h=0;h<Math.min(max,lines.length);h++){
+        var hn=N[h],letters=(hn.match(/[a-z]/g)||[]).length;
+        if(letters<4||letters/hn.replace(/\s/g,'').length<0.6)continue;
+        if(BAD.test(hn)||scNums(lines[h]).some(function(x){return x.dec}))continue;
+        return lines[h];
+      }
+      return '';
     }
+    var rs=/(?:razon social|nombre|comercio|empresa)\s*[:.\-]\s*([^\n]{4,})/.exec(all);
+    var st=rs?lines[N.findIndex(function(x){return x.indexOf(rs[1])>=0})]||'':'';
+    if(st)st=st.replace(/^[^:]*[:.\-]\s*/,'');
+    // 1) comercio conocido (tolera letras mal leídas)
+    if(!st){for(var h2=0;h2<Math.min(14,lines.length)&&!st;h2++){st=scChain(lines[h2])}}
+    // 2) la línea pegada a la del RIF (después, y si no, antes)
+    if(!st){
+      var ri=-1;for(var q2=0;q2<Math.min(10,N.length);q2++){if(/\brif\b|\b[jgv]\s*-?\s*\d{6,9}\s*-?\s*\d\b/.test(N[q2])){ri=q2;break}}
+      var cands=ri>=0?[ri+1,ri+2,ri-1,ri-2]:[];
+      for(var c2=0;c2<cands.length&&!st;c2++){var ix=cands[c2];if(ix<0||ix>=lines.length)continue;var hn2=N[ix],lt=(hn2.match(/[a-z]/g)||[]).length;if(lt>=4&&lt/hn2.replace(/\s/g,'').length>=0.7&&!BAD.test(hn2)&&!scNums(lines[ix]).some(function(x){return x.dec}))st=lines[ix]}
+    }
+    st=st||pickStore(8)||pickStore(16);
+    if(!st){var rf=/\b([jgvep])\s*-?\s*(\d{6,9})\s*-?\s*(\d)\b/.exec(all);if(rf)st='RIF '+rf[1].toUpperCase()+'-'+rf[2]+'-'+rf[3]}
+    res.store=st.replace(/[^\wÁÉÍÓÚÑáéíóúñ&.'\- ]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
     res.note=res.store;
+    // productos
+    var it=scItems(lines,N);
+    if(it.length>1&&res.kw)it=it.filter(function(x){return Math.abs(x.p-res.a)>0.005});
+    res.nIt=it.length;
+    if(!res.kw&&it.length){var sum=0;it.forEach(function(x){sum+=x.p});sum=Math.round(sum*100)/100;if(sum>res.a)res.a=sum}
+    res.items=it.map(function(x){return x.n+' — '+fmt(x.p,2)}).join('\n').slice(0,800);
     // categoría
     var head=N.slice(0,10).join(' ');
     for(var s=0;s<SC_STORE.length;s++){if(SC_STORE[s][1].test(head)){res.cat=SC_STORE[s][0];break}}
@@ -2733,6 +2834,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       var bestC=0;
       VC_CAT.forEach(function(c){var re=new RegExp(c[1].source,'g'),hits=(all.match(re)||[]).length;if(hits>bestC){bestC=hits;res.cat=c[0]}});
     }
+    res.ok=true;res.score=(res.a?4:0)+(res.kw?2:0)+(res.dateStr?1:0)+(res.store?1:0)+(res.nIt>=2?1:0);
     if(!res.a)res.ok=false;
     return res;
   }
@@ -2778,7 +2880,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   function vcRead(){
     var c=vcCur;if(!c||!$('vcT'))return;
-    c.t=$('vcT').value;c.a=num($('vcA').value);c.cur=$('vcCur').value;c.note=($('vcNote')||{}).value||'';
+    c.t=$('vcT').value;c.a=num($('vcA').value);c.cur=$('vcCur').value;c.note=($('vcNote')||{}).value||'';if($('vcItems'))c.items=$('vcItems').value;
     if($('vcCat'))c.cat=$('vcCat').value;if($('vcAcc'))c.acc=$('vcAcc').value;if($('vcWho'))c.who=$('vcWho').value;if($('vcGoal'))c.goal=$('vcGoal').value;if($('vcDate'))c.dateStr=$('vcDate').value;
   }
   function vcShow(){
@@ -2798,6 +2900,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       o+=gs.length?'<div style="margin-top:8px"><label for="vcGoal">Meta</label><select id="vcGoal">'+gs.map(function(g){return '<option value="'+g.id+'"'+(c.goal===g.id?' selected':'')+'>'+esc(g.n)+'</option>'}).join('')+'</select></div>':'<div class="note">Primero crea una meta en la sección 🎯 Metas.</div>';
     }
     o+='<div class="row c2" style="margin-top:8px"><div><label for="vcNote">Nota</label><input id="vcNote" maxlength="40" autocomplete="off" value="'+esc(c.note||'')+'"></div><div><label for="vcDate">Fecha</label><input id="vcDate" type="date" value="'+ds+'"></div></div>'+
+      (c.src==='scan'&&c.t==='g'?'<div style="margin-top:8px"><label for="vcItems">Productos (opcional)</label><textarea id="vcItems" rows="4" maxlength="800" style="width:100%;font-size:.85rem">'+esc(c.items||'')+'</textarea></div>':'')+
       '<div class="row c2" style="margin-top:10px"><button class="p" id="vcSave">Guardar</button><button id="vcCancel">Cancelar</button></div></div>';
     box.innerHTML=o;
   }
@@ -2807,6 +2910,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(!(o.a>0)){toast('Escribe el monto');return null}
     if(acc.cur!==o.c&&!r){toast('Escribe la tasa BCV para convertir');return null}
     var aAcc=fxConv(o.a,o.c,acc.cur,r),mv={id:Date.now()*1000+Math.floor(Math.random()*1000),ts:o.ts,t:o.t,acc:acc.id,a:aAcc,c:acc.cur,cat:o.cat,n:(o.n||'').slice(0,40),r:r||0,u:acc.cur==='USD'?aAcc:aAcc/r};
+    if(o.it)mv.it=String(o.it).slice(0,800);
     F.mov.push(mv);saveFZ(F);return mv;
   }
   function debtCreate(o){
@@ -2849,7 +2953,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(!(c.a>0)){toast('Escribe el monto');return}
     var snap=fzSnap(),msg='',ok=false;
     if(c.t==='g'||c.t==='i'){
-      var mv=mvCreate({t:c.t,acc:c.acc,a:c.a,c:c.cur,cat:c.cat,n:c.note,ts:ts});
+      var mv=mvCreate({t:c.t,acc:c.acc,a:c.a,c:c.cur,cat:c.cat,n:c.note,ts:ts,it:c.src==='scan'?c.items:''});
       if(mv){ok=true;msg=(c.t==='i'?'✓ Ingreso registrado: ':'✓ Gasto registrado: ')+(c.cur==='USD'?usd(c.a):bs(c.a));fzY=dt.getFullYear();fzM=dt.getMonth()}
     }else if(c.t==='d'||c.t==='c'){
       var d=debtCreate({t:c.t,who:c.who,a:c.a,c:c.cur,ts:ts,n:c.note,acc:c.acc||''});
@@ -2908,29 +3012,87 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     }).catch(function(e){scWorker=null;throw e});
     return scWorker;
   }
-  function scPrep(file){
-    // reduce, pasa a gris y sube el contraste: ayuda mucho con los tickets térmicos
-    return new Promise(function(ok,ko){
-      var img=new Image(),u=URL.createObjectURL(file);
-      img.onload=function(){
-        var W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,2000/Math.max(W,H));
-        var c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
-        var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
-        try{
-          var d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=255,hi=0,i,g;
-          for(i=0;i<p.length;i+=4){g=p[i]*.299+p[i+1]*.587+p[i+2]*.114;p[i]=g;if(g<lo)lo=g;if(g>hi)hi=g}
-          var s=hi-lo>10?255/(hi-lo):1;
-          for(i=0;i<p.length;i+=4){g=(p[i]-lo)*s;p[i]=p[i+1]=p[i+2]=g}
-          x.putImageData(d,0,0);
-        }catch(e){}
-        URL.revokeObjectURL(u);ok(c);
-      };
-      img.onerror=function(){URL.revokeObjectURL(u);ko(new Error('img'))};
-      img.src=u;
+  // ---- tratamiento de la foto ----
+  function scLoad(file){
+    if(window.createImageBitmap)return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return scLoadImg(file)});
+    return scLoadImg(file);
+  }
+  function scLoadImg(file){
+    return new Promise(function(ok,ko){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){URL.revokeObjectURL(u);ok(img)};img.onerror=function(){URL.revokeObjectURL(u);ko(new Error('no se pudo abrir la imagen'))};img.src=u});
+  }
+  function scSize(src){return {w:src.naturalWidth||src.width,h:src.naturalHeight||src.height}}
+  function scCanvas(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+  function scOtsu(g){
+    var h=new Array(256).fill(0),i,n=g.length;for(i=0;i<n;i++)h[g[i]]++;
+    var sum=0;for(i=0;i<256;i++)sum+=i*h[i];
+    var sB=0,wB=0,mx=0,th=127;
+    for(i=0;i<256;i++){wB+=h[i];if(!wB)continue;var wF=n-wB;if(!wF)break;sB+=i*h[i];var mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>mx){mx=v;th=i}}
+    return th;
+  }
+  // recorta el papel si la foto trae mucho fondo (mesa, mano…)
+  function scCrop(src,W,H){
+    var k=200/Math.max(W,H),sw=Math.max(8,Math.round(W*k)),sh=Math.max(8,Math.round(H*k)),c=scCanvas(sw,sh),x=c.getContext('2d');
+    x.drawImage(src,0,0,sw,sh);
+    var d=x.getImageData(0,0,sw,sh).data,g=new Uint8Array(sw*sh),i;
+    for(i=0;i<g.length;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;
+    var th=scOtsu(g),bright=0;for(i=0;i<g.length;i++)if(g[i]>th)bright++;
+    var frac=bright/g.length;if(frac>0.8||frac<0.08)return {x:0,y:0,w:W,h:H};
+    var rows=new Array(sh).fill(0),cols=new Array(sw).fill(0),r,q;
+    for(r=0;r<sh;r++)for(q=0;q<sw;q++)if(g[r*sw+q]>th){rows[r]++;cols[q]++}
+    var rt=sw*0.2,ct=sh*0.2,y0=0,y1=sh-1,x0=0,x1=sw-1;
+    while(y0<sh&&rows[y0]<rt)y0++;while(y1>y0&&rows[y1]<rt)y1--;
+    while(x0<sw&&cols[x0]<ct)x0++;while(x1>x0&&cols[x1]<ct)x1--;
+    var mx=0.03*sw,my=0.03*sh;x0=Math.max(0,x0-mx);y0=Math.max(0,y0-my);x1=Math.min(sw-1,x1+mx);y1=Math.min(sh-1,y1+my);
+    var cw=(x1-x0+1)/sw,ch=(y1-y0+1)/sh;
+    if(cw*ch<0.12||cw*ch>0.92)return {x:0,y:0,w:W,h:H};
+    return {x:Math.round(x0/k),y:Math.round(y0/k),w:Math.round((x1-x0+1)/k),h:Math.round((y1-y0+1)/k)};
+  }
+  // gris + quita sombras (divide por el fondo suavizado) + contraste; variante B además lo pasa a blanco y negro
+  function scBuild(src,box,variant,rot){
+    var tw=box.w,th=box.h,long=Math.max(tw,th),k=long>2400?2400/long:(long<1500?Math.min(2.5,1800/long):1);
+    var w=Math.round(tw*k),h=Math.round(th*k),c=scCanvas(w,h),x=c.getContext('2d');
+    x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(src,box.x,box.y,box.w,box.h,0,0,w,h);
+    var d=x.getImageData(0,0,w,h),p=d.data,n=w*h,g=new Uint8ClampedArray(n),i;
+    for(i=0;i<n;i++)g[i]=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;
+    // fondo: copia reducida y vuelta a ampliar (desenfoque barato)
+    var bw=Math.max(4,Math.round(w/28)),bh=Math.max(4,Math.round(h/28)),sm=scCanvas(bw,bh),sx=sm.getContext('2d');
+    sx.drawImage(c,0,0,bw,bh);var bg=scCanvas(w,h),bx=bg.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(sm,0,0,w,h);
+    var bd=bx.getImageData(0,0,w,h).data,out=new Uint8ClampedArray(n),lo=255,hi=0,v;
+    for(i=0;i<n;i++){var b=bd[i*4]*.299+bd[i*4+1]*.587+bd[i*4+2]*.114;v=Math.min(255,g[i]/Math.max(30,b)*235);out[i]=v}
+    var hist=new Array(256).fill(0);for(i=0;i<n;i++)hist[out[i]|0]++;
+    var cut=n*0.01,acc=0;for(i=0;i<256;i++){acc+=hist[i];if(acc>=cut){lo=i;break}}
+    acc=0;for(i=255;i>=0;i--){acc+=hist[i];if(acc>=cut){hi=i;break}}
+    var sc=hi-lo>20?255/(hi-lo):1;
+    for(i=0;i<n;i++){v=(out[i]-lo)*sc;out[i]=v<0?0:v>255?255:v}
+    if(variant==='B'){ // umbral local (Bradley): ayuda con tickets térmicos pálidos
+      var I=new Int32Array((w+1)*(h+1)),r,q,row;
+      for(r=0;r<h;r++){row=0;for(q=0;q<w;q++){row+=out[r*w+q];I[(r+1)*(w+1)+q+1]=I[r*(w+1)+q+1]+row}}
+      var s2=Math.max(8,Math.round(w/16));
+      for(r=0;r<h;r++){var y0=Math.max(0,r-s2),y1=Math.min(h-1,r+s2);for(q=0;q<w;q++){
+        var x0=Math.max(0,q-s2),x1=Math.min(w-1,q+s2),cnt=(x1-x0+1)*(y1-y0+1),sum=I[(y1+1)*(w+1)+x1+1]-I[y0*(w+1)+x1+1]-I[(y1+1)*(w+1)+x0]+I[y0*(w+1)+x0];
+        out[r*w+q]=out[r*w+q]*cnt<sum*0.86?0:255}}
+    }
+    for(i=0;i<n;i++){v=out[i];p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}
+    x.putImageData(d,0,0);
+    if(!rot)return c;
+    var rc=scCanvas(rot===180?w:h,rot===180?h:w),rx=rc.getContext('2d');
+    rx.translate(rc.width/2,rc.height/2);rx.rotate(rot*Math.PI/180);rx.drawImage(c,-w/2,-h/2);
+    return rc;
+  }
+  function scMerge(best,list){
+    list.forEach(function(r){
+      if(r===best)return;
+      if(!best.dateStr&&r.dateStr)best.dateStr=r.dateStr;
+      if(!best.store&&r.store){best.store=r.store;best.note=r.note}
+      if(!best.items&&r.items){best.items=r.items;best.nIt=r.nIt}
     });
+    return best;
   }
   function scMem(){try{return JSON.parse(ld('cc_scmem')||'{}')||{}}catch(e){return {}}}
   function scKey(s){return vcNorm(s||'').replace(/[^a-z0-9]+/g,' ').trim()}
+  function scPass(w,canvas,psm){
+    return w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1',user_defined_dpi:'300'}).then(function(){return w.recognize(canvas)});
+  }
   function scFile(file){
     if(!file||scBusy)return;
     scBusy=true;$('scText').hidden=true;$('scConfirm').innerHTML='';
@@ -2938,20 +3100,34 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if(scUrl)URL.revokeObjectURL(scUrl);scUrl=URL.createObjectURL(file);
     $('scImg').src=scUrl;$('scImg').hidden=false;
     scStatus('Preparando la foto…');
-    var canvas;
-    scPrep(file).then(function(c){canvas=c;return scGetWorker()}).then(function(w){
-      scStatus('Leyendo la factura…');
-      return w.recognize(canvas);
-    }).then(function(r){
+    var results=[],texts=[],src,box,wk;
+    function run(label,variant,rot,psm){
+      scStatus('Leyendo la factura ('+label+')…');
+      var cv=scBuild(src,box,variant,rot);
+      return scPass(wk,cv,psm).then(function(r){
+        var t=(r&&r.data&&r.data.text)||'',p=scParse(t);p.conf=(r&&r.data&&r.data.confidence)||0;p.txt=t;
+        results.push(p);texts.push('— intento '+label+' —\n'+t.trim());return p;
+      });
+    }
+    function bestOf(){return results.slice().sort(function(a,b){return (b.score-a.score)||(b.conf-a.conf)})[0]}
+    scLoad(file).then(function(im){src=im;var sz=scSize(im);box=scCrop(im,sz.w,sz.h);return scGetWorker()}).then(function(w){
+      wk=w;return run('1 de 3','A',0,'6');
+    }).then(function(){
+      if(bestOf().score>=7)return;
+      return run('2 de 3','B',0,'4');
+    }).then(function(){
+      if(bestOf().kw)return;
+      return run('3 de 3','A',90,'6').then(function(){if(bestOf().kw)return;return run('3 de 3','A',270,'6')});
+    }).then(function(){
       scBusy=false;
-      var txt=(r&&r.data&&r.data.text)||'';
-      $('scRaw').textContent=txt.trim()||'(no se leyó texto)';$('scText').hidden=false;
-      var p=scParse(txt),mem=scMem(),k=scKey(p.store);
+      var p=scMerge(bestOf(),results),mem=scMem(),k=scKey(p.store);
       if(k&&mem[k]){p.cat=mem[k].cat||p.cat;if(mem[k].acc)p.acc=mem[k].acc}
+      $('scRaw').textContent=texts.join('\n\n').trim()||'(no se leyó texto)';$('scText').hidden=false;
       vcCur=p;vcBox='scConfirm';vcShow();
-      if(!txt.trim())scStatus('No pude leer texto. Toma la foto de frente, con buena luz y sin sombras, o completa los datos abajo.',1);
-      else if(!p.a)scStatus('No encontré el total. Escríbelo abajo y revisa lo demás.',1);
-      else scStatus('Esto fue lo que leí. Revísalo, sobre todo el monto, y confirma:');
+      var miss=[];if(!p.a)miss.push('el monto');if(!p.store)miss.push('la tienda');if(!p.dateStr)miss.push('la fecha');if(!p.items)miss.push('los productos');
+      if(!texts.join('').replace(/[^A-Za-z0-9]/g,'').length)scStatus('No pude leer texto. Toma la foto de frente, con buena luz y la factura estirada, o completa los datos abajo.',1);
+      else if(!p.a)scStatus('No encontré el total. Escríbelo abajo'+(miss.length>1?' (tampoco encontré '+miss.filter(function(x){return x!=='el monto'}).join(', ')+')':'')+' y revisa lo demás.',1);
+      else scStatus('Esto fue lo que leí. Revisa el monto'+(miss.length?' y completa '+miss.join(', '):'')+' antes de guardar:',miss.length?1:0);
     }).catch(function(e){
       scBusy=false;
       var det=String((e&&e.message)||e||'').slice(0,120);
@@ -3412,8 +3588,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='4.4.1';
+  var APP_VERSION='4.4.2';
   var CHANGELOG=[
+    ['4.4.2','Escáner de facturas más preciso con fotos reales: quita sombras, recorta el papel, prueba varios intentos de lectura y entiende mejor los montos en Bs, la fecha, la tienda y los productos. Los productos se guardan con el gasto y todo se puede corregir a mano.'],
     ['4.4.1','Corrección del escáner de facturas: el lector de español ya carga bien en todos los teléfonos. Si algo falla, el aviso muestra el detalle.'],
     ['4.4','Escanear facturas en Finanzas: con una foto la app lee el total, la fecha y el comercio, sugiere la categoría (y recuerda la de cada comercio) y registra el gasto después de que lo confirmas. Funciona sin internet tras la primera descarga.'],
     ['4.3.1','Corrección: los montos escritos con punto de miles (1.250 o 1.250,50) ya se leen bien. Mejoras al abrir sin señal y ícono para iPhone.'],
