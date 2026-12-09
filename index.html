@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="alternate icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{var __t=localStorage.getItem("cc_theme");if(__t==="light"||__t==="dark")document.documentElement.setAttribute("data-theme",__t);var __f=localStorage.getItem("cc_font");if(__f==="l"||__f==="xl")document.documentElement.setAttribute("data-fs",__f)}catch(e){}</script>
 <title>Calculadora Cashea + BCV</title>
 <style>
@@ -528,7 +528,22 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function K(k){return (ACT==='p1'||PGL.indexOf(k)>=0)?k:k+'@'+ACT}
   function sv(k,v){try{localStorage.setItem(K(k),v)}catch(e){}}
   function ld(k){try{return localStorage.getItem(K(k))}catch(e){return null}}
-  var num=function(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+  /*NUM-START*/
+  var numLegacy=function(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+  var num=function(v){
+    var t=String(v).replace(/bs\.?|\$|\s/gi,'');
+    if(!t)return 0;
+    var d=t.indexOf('.'),c=t.indexOf(','),ld=t.lastIndexOf('.'),lc=t.lastIndexOf(',');
+    if(d>-1&&c>-1){ /* los dos: el último separador es el decimal */
+      t=lc>ld?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');
+    }else if(c>-1){ /* solo coma: decimal; varias comas = miles */
+      t=c!==lc?t.replace(/,/g,''):t.replace(',','.');
+    }else if(d>-1){ /* solo punto: varios = miles; uno con 3 dígitos y sin 0 inicial = miles */
+      if(d!==ld||/^[1-9]\d{0,2}\.\d{3}$/.test(t))t=t.replace(/\./g,'');
+    }
+    var n=parseFloat(t);return isNaN(n)?0:n;
+  };
+  /*NUM-END*/
   var fmt=function(n,d){return n.toLocaleString('es-VE',{minimumFractionDigits:d,maximumFractionDigits:d})};
   var bs=function(n){return 'Bs '+fmt(n,2)},usd=function(n){return '$ '+fmt(n,2)};
   var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')};
@@ -1926,7 +1941,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function ppuCalc(){
     var r=num(rate.value),res=[],fams={};
     ppu.forEach(function(x,i){
-      var p=num(x.p),q=num(x.q),u=PU[x.u];
+      var p=num(x.p),q=numLegacy(x.q),u=PU[x.u];
       if(!(p>0&&q>0)||!u){res.push(null);return}
       var per=p/(q*u[1]),usdv=x.c==='USD'?per:(r?per/r:null);
       res.push({fam:u[0],lab:u[2],cur:x.c,per:per,usd:usdv});
@@ -3207,8 +3222,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='4.3';
+  var APP_VERSION='4.3.1';
   var CHANGELOG=[
+    ['4.3.1','Corrección: los montos escritos con punto de miles (1.250 o 1.250,50) ya se leen bien. Mejoras al abrir sin señal y ícono para iPhone.'],
     ['4.3','Reportes en Finanzas: informe del mes y del año con gráficos, cierre de mes, comparación con el mes anterior, exportación a imagen, CSV y PDF.'],
     ['4.2','Deudas y cobros con abonos, metas de ahorro con plan semanal y fondo de emergencia, y registro por voz o texto de gastos, ingresos, deudas y ahorros.'],
     ['4.1','Gastos fijos y recurrentes en Finanzas: calendario de pagos, pago con un toque, aviso al abrir la app y recordatorios para el calendario del teléfono.'],
