@@ -382,6 +382,17 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   <div id="vcConfirm"></div>
   <div class="mu" style="font-size:.75rem;margin-top:8px">El dictado lo hace el servicio de voz de tu teléfono y suele necesitar internet. La app no guarda el audio. Siempre te muestro lo entendido para que lo confirmes antes de guardar.</div>
 </details>
+<details class="card" id="scCard"><summary>📷 Escanear factura</summary>
+  <div class="mu" style="margin:8px 0">Toma una foto de la factura o elige una de tu galería. Leo el total, la fecha y el comercio, y te muestro el gasto para que lo revises antes de guardarlo.</div>
+  <div class="row c2"><button class="p" id="scCam">📷 Tomar foto</button><button id="scGal">🖼️ Galería</button></div>
+  <input type="file" id="scFileCam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="scFileGal" accept="image/*" hidden>
+  <div id="scStatus" class="mu" style="margin-top:6px;font-size:.82rem"></div>
+  <img id="scImg" alt="Foto de la factura" hidden style="display:block;max-width:100%;max-height:220px;margin:8px auto 0;border-radius:10px;border:1px solid var(--bd)">
+  <div id="scConfirm"></div>
+  <details id="scText" hidden style="margin-top:8px"><summary class="mu" style="font-size:.8rem">Ver el texto leído</summary><pre id="scRaw" style="white-space:pre-wrap;font-size:.72rem;max-height:200px;overflow:auto;margin:6px 0 0"></pre></details>
+  <div class="mu" style="font-size:.75rem;margin-top:8px">La lectura se hace dentro de tu teléfono: la foto no sale de él y no se guarda. La primera vez se descarga el lector (unos 6 MB); después funciona sin internet. Consejo: foto de frente, con buena luz y la factura estirada.</div>
+</details>
 <div id="fz-resumen"></div>
 <div id="fz-mov" hidden></div>
 <div id="fz-cuentas" hidden></div>
@@ -1254,6 +1265,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     {tab:'finanzas',sub:'mov',el:function(){return $('fz-mov')},t:'🧾 Movimientos',d:'Anota cualquier gasto o ingreso: monto, cuenta, categoría y fecha. La app guarda la tasa del día para que tus totales en $ y en Bs sean siempre correctos.'},
     {tab:'finanzas',sub:'cuentas',el:function(){return $('fz-cuentas')},t:'🏦 Cuentas',d:'Crea tus cuentas (efectivo en $, efectivo en Bs, banco…) con su saldo y registra los cambios de divisas con la tasa real que usaste.'},
     {tab:'finanzas',sub:'resumen',el:function(){return $('vcCard')},t:'🎤 Registrar por voz',d:'Di o escribe una frase como “gasté 20 dólares en gasolina” o “le debo 50 dólares a Pedro”. La app entiende el monto, el tipo y la categoría, te lo muestra para que lo confirmes y lo guarda. El dictado suele necesitar internet; escribir funciona sin conexión.'},
+    {tab:'finanzas',sub:'resumen',el:function(){return $('scCard')},t:'📷 Escanear factura',d:'Toma una foto de una factura o elígela de la galería. La app lee el total, la fecha y el comercio, sugiere la categoría y te muestra el gasto para que lo confirmes. Todo se hace en tu teléfono; la primera vez descarga el lector y luego funciona sin internet.'},
     {tab:'finanzas',sub:'deudas',el:function(){return $('fz-deudas')},t:'🤝 Deudas y cobros',d:'Anota lo que debes y lo que te deben, con abonos. Si eliges una cuenta, el saldo se ajusta. Prestar o pedir prestado no cuenta como gasto ni ingreso.'},
     {tab:'finanzas',sub:'metas',el:function(){return $('fz-metas')},t:'🎯 Metas de ahorro',d:'Crea metas con su monto y fecha. La app te dice cuánto ahorrar por semana o por mes para llegar a tiempo, y reserva ese dinero para que no lo cuentes como libre.'},
     {tab:'finanzas',sub:'fijos',el:function(){return $('fz-fijos')},t:'📅 Gastos fijos',d:'Registra lo que pagas cada mes o cada semana (alquiler, internet, luz…). Ves un calendario con los vencimientos, pagas con un toque (se anota solo como gasto), y la app te avisa al abrir y puede mandar recordatorios a tu calendario.'},
@@ -2304,7 +2316,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   function fzSub(n){
     fzCur=n||fzCur;
     ['resumen','mov','cuentas','deudas','fijos','metas','reportes','compras'].forEach(function(x){$('fz-'+x).hidden=(x!==fzCur)});
-    $('vcCard').hidden=(fzCur==='compras'||fzCur==='fijos'||fzCur==='reportes');
+    $('vcCard').hidden=$('scCard').hidden=(fzCur==='compras'||fzCur==='fijos'||fzCur==='reportes');
     Array.prototype.forEach.call($('fzSeg').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.fz===fzCur)});
     fzRender();
   }
@@ -2644,6 +2656,87 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     return res;
   }
   /*VC-END*/
+  /*SC-START*/
+  // Lectura de facturas: convierte el texto leído por el OCR en un gasto sugerido
+  function scAmt(s){
+    s=String(s).replace(/\s+/g,'').replace(/[Oo]/g,'0');
+    var m=/^(\d{1,3}(?:[.,]\d{3})*|\d+)(?:([.,])(\d{1,2}))?$/.exec(s);
+    if(!m)return null;
+    var ip=m[1],dec=m[3]||'';
+    // "1.234" sin decimales: si el grupo final tiene 3 dígitos es separador de miles
+    var v=parseFloat(ip.replace(/[.,]/g,'')+(dec?'.'+dec:''));
+    return isNaN(v)?null:v;
+  }
+  function scNums(line){
+    var out=[],re=/(\d[\d.,]*\d|\d)/g,m;
+    while((m=re.exec(line))){var v=scAmt(m[0]);if(v!=null)out.push({v:v,raw:m[0],i:m.index})}
+    return out;
+  }
+  var SC_STORE=[['salud',/\b(farmatodo|locatel|farmacia|farmacias|drogueria|saas|farmahorro|clinica|laboratorio)\b/],['comida',/\b(automercado|supermercado|supermercados|bodegon|mercado|madeirense|plaza ?s|excelsior|gama|forum|luvebras|panaderia|charcuteria|carniceria|frigorifico|restaurant|restaurante|pizzeria|arepera|fruteria|licoreria|mcdonald|burger|pollo|cafe|cafeteria|tienda daka)\b/],['transporte',/\b(estacion de servicio|e\/s|pdv|gasolina|combustible|autopartes|repuestos|cauchos|lubricantes|taller)\b/],['servicios',/\b(cantv|digitel|movistar|movilnet|corpoelec|hidrocapital|inter|netuno|simple tv|condominio)\b/],['hogar',/\b(ferreteria|epa|ferre|tienda epa|traki|daka|hogar|muebles|electrodomesticos|limpieza)\b/],['ropa',/\b(zapateria|boutique|calzados|ropa|traki|beco|zara)\b/],['educacion',/\b(libreria|papeleria|colegio|universidad|instituto)\b/]];
+  function scParse(text,today){
+    today=today||new Date();
+    var lines=String(text).split(/\r?\n/).map(function(l){return l.replace(/\s+/g,' ').trim()}).filter(function(l){return l.length});
+    var N=lines.map(function(l){return vcNorm(l)});
+    var all=N.join('\n');
+    var res={ok:true,t:'g',a:0,cur:'',cat:'otros',note:'',store:'',dateStr:'',src:'scan'};
+    // total
+    var best=null;
+    for(var i=0;i<N.length;i++){
+      var n=N[i];
+      if(!/\btota[l1]\b|\bt0tal\b|\bmonto a pagar\b|\ba pagar\b|\bneto\b/.test(n))continue;
+      if(/sub ?-?tota|subttl|total (de )?(items|articulos|art|unidades|cant)|tota[l1] (iva|exento|impuesto|base)|cantidad/.test(n))continue;
+      var nums=scNums(lines[i]).filter(function(x){return !/%/.test(lines[i].slice(x.i+x.raw.length,x.i+x.raw.length+1))});
+      var src=lines[i],srcN=n;
+      if(!nums.length&&i+1<lines.length){nums=scNums(lines[i+1]);src=lines[i+1];srcN=N[i+1]}
+      if(!nums.length)continue;
+      var v=nums[nums.length-1].v;
+      var cur=/\$|\busd\b|\bref\b|\bdivisa/.test(srcN)?'USD':(/\bbs\b|\bbs\.|bs\.?s|bolivar|\bves\b/.test(srcN)?'VES':'');
+      var score=(/\bpagar\b/.test(n)?3:0)+(/^\W*total\b/.test(n)?2:0)+(cur==='VES'?1:0);
+      if(!best||score>best.score||(score===best.score&&v>best.v))best={v:v,cur:cur,score:score};
+    }
+    if(!best){
+      // sin línea de total: el monto con decimales más grande
+      var mx=0;N.forEach(function(n,k){if(/rif|telf|tel\b|fecha|hora|factura|nro|n°|caja|cajero|serial|ci\b|c\.i/.test(n))return;scNums(lines[k]).forEach(function(x){if(/[.,]\d{2}$/.test(x.raw)&&x.v>mx)mx=x.v})});
+      if(mx>0)best={v:mx,cur:''};
+    }
+    if(best){res.a=Math.round(best.v*100)/100;res.cur=best.cur}
+    if(!res.cur){
+      var hasUsd=/\busd\b|\$|\bref\b/.test(all),hasBs=/\bbs\b|\bbs\.|bolivar|\bves\b|seniat|\brif\b|\bj-?\d/.test(all);
+      res.cur=hasBs||!hasUsd?'VES':'USD';
+    }
+    // fecha (dd/mm/aaaa)
+    var dRe=/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4}|\d{2})\b/,dt=null;
+    var order=[];N.forEach(function(n,k){if(/fecha|emision/.test(n))order.unshift(k);else order.push(k)});
+    for(var o=0;o<order.length&&!dt;o++){
+      var dm=dRe.exec(lines[order[o]]);if(!dm)continue;
+      var d=+dm[1],mo=+dm[2],y=+dm[3];if(y<100)y+=2000;
+      if(d<1||d>31||mo<1||mo>12||y<2015)continue;
+      var cand=new Date(y,mo-1,d,12);
+      if(cand.getMonth()!==mo-1)continue;
+      if(cand-today>2*864e5)continue;
+      dt=cand;
+    }
+    if(dt){var q=function(x){return (x<10?'0':'')+x};res.dateStr=dt.getFullYear()+'-'+q(dt.getMonth()+1)+'-'+q(dt.getDate())}
+    // comercio: primera línea con nombre en la cabecera
+    for(var h=0;h<Math.min(8,lines.length);h++){
+      var hn=N[h],letters=(hn.match(/[a-z]/g)||[]).length;
+      if(letters<3||letters/hn.replace(/\s/g,'').length<0.6)continue;
+      if(/seniat|^\W*rif|\brif\b|factura|fecha|hora|telf|telefono|\bav\b|avenida|calle|direccion|sector|urb\b|zona postal|edo\b|estado|municipio|contribuyente|caja\b|cliente|c\.i|cedula|domicilio/.test(hn))continue;
+      res.store=lines[h].replace(/[^\wÁÉÍÓÚÑáéíóúñ&.'\- ]/g,'').trim().slice(0,40);
+      break;
+    }
+    res.note=res.store;
+    // categoría
+    var head=N.slice(0,10).join(' ');
+    for(var s=0;s<SC_STORE.length;s++){if(SC_STORE[s][1].test(head)){res.cat=SC_STORE[s][0];break}}
+    if(res.cat==='otros'&&typeof VC_CAT!=='undefined'){
+      var bestC=0;
+      VC_CAT.forEach(function(c){var re=new RegExp(c[1].source,'g'),hits=(all.match(re)||[]).length;if(hits>bestC){bestC=hits;res.cat=c[0]}});
+    }
+    if(!res.a)res.ok=false;
+    return res;
+  }
+  /*SC-END*/
   /*DG-START*/
   function debtRem(d){var t=0;(d.ab||[]).forEach(function(x){t+=x.a});return Math.max(0,d.a-t)}
   function debtUsd(d,v,r){return d.c==='USD'?v:(r?v/r:0)}
@@ -2659,7 +2752,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     return res;
   }
   /*DG-END*/
-  var vcCur=null,vcRec=null,vcRecOn=false,dbType='d',dbPay=null,gPay=null;
+  var vcCur=null,vcBox='vcConfirm',vcRec=null,vcRecOn=false,dbType='d',dbPay=null,gPay=null;
   function fzSnap(){return JSON.stringify(getFZ())}
   function fzUndo(snap){svOk('cc_fz',snap);fzRender();dueRender()}
   function vcStatus(t,bad){var e=$('vcStatus');e.className=bad?'warn':'mu';e.style.fontSize='.82rem';e.textContent=t}
@@ -2679,7 +2772,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
   }
   function vcGo(){
     var t=$('vcText').value.trim();if(!t){vcStatus('Escribe o dicta algo primero.',1);return}
-    var F=getFZ();vcCur=vcParse(t,{goals:F.goals.filter(function(g){return !g.done})});
+    var F=getFZ();if(vcBox!=='vcConfirm'){$(vcBox).innerHTML='';vcBox='vcConfirm'}vcCur=vcParse(t,{goals:F.goals.filter(function(g){return !g.done})});
     vcStatus(vcCur.a?'Esto fue lo que entendí. Revísalo y confirma:':'No encontré un monto. Complétalo abajo.',!vcCur.a);
     vcShow();
   }
@@ -2689,7 +2782,7 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
     if($('vcCat'))c.cat=$('vcCat').value;if($('vcAcc'))c.acc=$('vcAcc').value;if($('vcWho'))c.who=$('vcWho').value;if($('vcGoal'))c.goal=$('vcGoal').value;if($('vcDate'))c.dateStr=$('vcDate').value;
   }
   function vcShow(){
-    var box=$('vcConfirm'),c=vcCur;if(!c){box.innerHTML='';return}
+    var box=$(vcBox),c=vcCur;if(!c){box.innerHTML='';return}
     var F=getFZ(),now=new Date(),ds=c.dateStr||ymdK(new Date(now.getFullYear(),now.getMonth(),now.getDate()+(c.dateOff||0),12));
     c.dateStr=ds;
     var types=[['g','Gasto'],['i','Ingreso'],['d','Yo debo'],['c','Me deben'],['s','Ahorro para una meta']];
@@ -2769,18 +2862,109 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
       if(g){ok=true;msg='✓ '+usd(u)+' ahorrados para “'+g.n+'”'}
     }
     if(!ok)return;
-    vcCur=null;$('vcConfirm').innerHTML='';$('vcText').value='';vcStatus('');
+    if(c.src==='scan'){scRemember(c);scReset();scStatus('')}else{$('vcText').value='';vcStatus('')}
+    vcCur=null;$(vcBox).innerHTML='';vcBox='vcConfirm';
     fzRender();dueRender();toast(msg,function(){fzUndo(snap)});
   }
   $('vcMic').onclick=vcMic;
   $('vcGo').onclick=vcGo;
   $('vcText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();vcGo()}});
-  $('vcConfirm').addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b)return;
-    if(b.id==='vcSave')vcSave();
-    else if(b.id==='vcCancel'){vcCur=null;$('vcConfirm').innerHTML='';vcStatus('')}
+  ['vcConfirm','scConfirm'].forEach(function(id){
+    $(id).addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      if(b.id==='vcSave')vcSave();
+      else if(b.id==='vcCancel'){var sc=vcCur&&vcCur.src==='scan';vcCur=null;$(id).innerHTML='';vcBox='vcConfirm';if(sc){scReset();scStatus('')}else vcStatus('')}
+    });
+    $(id).addEventListener('change',function(e){if(e.target.id==='vcT'){vcRead();vcShow()}});
   });
-  $('vcConfirm').addEventListener('change',function(e){if(e.target.id==='vcT'){vcRead();vcShow()}});
+  /* ===== Escanear factura (v4.4) ===== */
+  var scWorker=null,scBusy=false,scUrl='';
+  function scStatus(t,bad){var e=$('scStatus');e.className=bad?'warn':'mu';e.style.fontSize='.82rem';e.textContent=t}
+  function scSimd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}}
+  function scLoadLib(){
+    if(window.Tesseract)return Promise.resolve();
+    return new Promise(function(ok,ko){var s=document.createElement('script');s.src='ocr-tesseract.min.js';s.onload=ok;s.onerror=function(){ko(new Error('lib'))};document.head.appendChild(s)});
+  }
+  function scGetWorker(){
+    if(scWorker)return scWorker;
+    var base=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'');
+    scWorker=scLoadLib().then(function(){
+      return Tesseract.createWorker('spa',1,{
+        workerPath:base+'ocr-worker.min.js',workerBlobURL:false,
+        corePath:base+(scSimd()?'ocr-core-simd.wasm.js':'ocr-core.wasm.js'),
+        langPath:base.replace(/\/$/,''),
+        logger:function(m){
+          if(!scBusy)return;
+          var p=Math.round((m.progress||0)*100);
+          if(m.status==='recognizing text')scStatus('Leyendo la factura… '+p+'%');
+          else if(/load|initializ/.test(m.status||''))scStatus('Preparando el lector (la primera vez descarga unos 6 MB y luego funciona sin internet)… '+p+'%');
+        }
+      });
+    }).catch(function(e){scWorker=null;throw e});
+    return scWorker;
+  }
+  function scPrep(file){
+    // reduce, pasa a gris y sube el contraste: ayuda mucho con los tickets térmicos
+    return new Promise(function(ok,ko){
+      var img=new Image(),u=URL.createObjectURL(file);
+      img.onload=function(){
+        var W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,2000/Math.max(W,H));
+        var c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+        var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+        try{
+          var d=x.getImageData(0,0,c.width,c.height),p=d.data,lo=255,hi=0,i,g;
+          for(i=0;i<p.length;i+=4){g=p[i]*.299+p[i+1]*.587+p[i+2]*.114;p[i]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+          var s=hi-lo>10?255/(hi-lo):1;
+          for(i=0;i<p.length;i+=4){g=(p[i]-lo)*s;p[i]=p[i+1]=p[i+2]=g}
+          x.putImageData(d,0,0);
+        }catch(e){}
+        URL.revokeObjectURL(u);ok(c);
+      };
+      img.onerror=function(){URL.revokeObjectURL(u);ko(new Error('img'))};
+      img.src=u;
+    });
+  }
+  function scMem(){try{return JSON.parse(ld('cc_scmem')||'{}')||{}}catch(e){return {}}}
+  function scKey(s){return vcNorm(s||'').replace(/[^a-z0-9]+/g,' ').trim()}
+  function scFile(file){
+    if(!file||scBusy)return;
+    scBusy=true;$('scText').hidden=true;$('scConfirm').innerHTML='';
+    if(vcCur&&vcBox==='vcConfirm'){vcCur=null;$('vcConfirm').innerHTML=''}
+    if(scUrl)URL.revokeObjectURL(scUrl);scUrl=URL.createObjectURL(file);
+    $('scImg').src=scUrl;$('scImg').hidden=false;
+    scStatus('Preparando la foto…');
+    var canvas;
+    scPrep(file).then(function(c){canvas=c;return scGetWorker()}).then(function(w){
+      scStatus('Leyendo la factura…');
+      return w.recognize(canvas);
+    }).then(function(r){
+      scBusy=false;
+      var txt=(r&&r.data&&r.data.text)||'';
+      $('scRaw').textContent=txt.trim()||'(no se leyó texto)';$('scText').hidden=false;
+      var p=scParse(txt),mem=scMem(),k=scKey(p.store);
+      if(k&&mem[k]){p.cat=mem[k].cat||p.cat;if(mem[k].acc)p.acc=mem[k].acc}
+      vcCur=p;vcBox='scConfirm';vcShow();
+      if(!txt.trim())scStatus('No pude leer texto. Toma la foto de frente, con buena luz y sin sombras, o completa los datos abajo.',1);
+      else if(!p.a)scStatus('No encontré el total. Escríbelo abajo y revisa lo demás.',1);
+      else scStatus('Esto fue lo que leí. Revísalo, sobre todo el monto, y confirma:');
+    }).catch(function(e){
+      scBusy=false;
+      scStatus(navigator.onLine===false?'Para la primera lectura necesitas internet (se descarga el lector una sola vez). Luego funciona sin conexión.':'No se pudo leer la foto. Intenta de nuevo con otra foto.',1);
+    });
+  }
+  function scRemember(c){
+    var k=scKey(c.store);if(!k)return;
+    var m=scMem();m[k]={cat:c.cat,acc:c.acc||''};
+    var ks=Object.keys(m);if(ks.length>200)delete m[ks[0]];
+    sv('cc_scmem',JSON.stringify(m));
+  }
+  function scReset(){
+    if(scUrl){URL.revokeObjectURL(scUrl);scUrl=''}
+    $('scImg').hidden=true;$('scImg').removeAttribute('src');$('scText').hidden=true;$('scConfirm').innerHTML='';
+  }
+  $('scCam').onclick=function(){$('scFileCam').click()};
+  $('scGal').onclick=function(){$('scFileGal').click()};
+  ['scFileCam','scFileGal'].forEach(function(id){$(id).addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';scFile(f)})});
 
   /* ===== Deudas y cobros ===== */
   function fzDeudas(){
@@ -3222,8 +3406,9 @@ details.card summary{font-weight:600;cursor:pointer;min-height:32px;display:flex
 </script>
 <script>
 (function(){
-  var APP_VERSION='4.3.1';
+  var APP_VERSION='4.4';
   var CHANGELOG=[
+    ['4.4','Escanear facturas en Finanzas: con una foto la app lee el total, la fecha y el comercio, sugiere la categoría (y recuerda la de cada comercio) y registra el gasto después de que lo confirmas. Funciona sin internet tras la primera descarga.'],
     ['4.3.1','Corrección: los montos escritos con punto de miles (1.250 o 1.250,50) ya se leen bien. Mejoras al abrir sin señal y ícono para iPhone.'],
     ['4.3','Reportes en Finanzas: informe del mes y del año con gráficos, cierre de mes, comparación con el mes anterior, exportación a imagen, CSV y PDF.'],
     ['4.2','Deudas y cobros con abonos, metas de ahorro con plan semanal y fondo de emergencia, y registro por voz o texto de gastos, ingresos, deudas y ahorros.'],
